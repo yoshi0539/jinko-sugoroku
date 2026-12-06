@@ -26,9 +26,9 @@
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at 30% 40%,#2a180d,#0c0604 75%);color:var(--ink);font:14px/1.45 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
 body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-.app{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;height:var(--vh,100svh);padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;height:min(var(--vh,100svh),100dvh);padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
 .boardArea{display:flex;align-items:center;justify-content:center;min-height:0}
-#board{display:block;height:min(calc(var(--vh,100svh) - 12px - var(--sat) - var(--sab)),calc((100vw - 300px - var(--sal) - var(--sar))*.6727));width:auto;aspect-ratio:712/479;border-radius:6px;box-shadow:0 14px 40px #000c,0 0 0 1px #000;touch-action:none;-webkit-touch-callout:none;overflow:visible}
+#board{display:block;height:min(calc(min(var(--vh,100svh),100dvh) - 12px - var(--sat) - var(--sab)),calc((100vw - 300px - var(--sal) - var(--sar))*.6727));width:auto;aspect-ratio:712/479;border-radius:6px;box-shadow:0 14px 40px #000c,0 0 0 1px #000;touch-action:none;-webkit-touch-callout:none;overflow:visible}
 .side>*{flex:none}
 .side{display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
 header{display:flex;align-items:center;gap:5px}
@@ -341,7 +341,7 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 </div></div>
 
 <script>
-(function(){const set=()=>{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));})();
+(function(){const set=()=>{const vv=window.visualViewport,h=Math.min(window.innerHeight,document.documentElement.clientHeight||1e9,vv?vv.height:1e9);document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>{for(const d of[60,250,600,1200])setTimeout(set,d);});addEventListener('pageshow',set);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100);});})();
 {
 // ===== 盤面データ（経路はここだけを直せば変更できる） =====
 // 盤の寸法は実物写真（傾き補正後 1500×1000画素）から実測：外縁の帯19・外周の帯100・内枠の帯19・内側1区画245×240
