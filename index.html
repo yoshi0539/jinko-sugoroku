@@ -341,7 +341,7 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 </div></div>
 
 <script>
-(function(){const set=()=>{const vv=window.visualViewport,h=Math.min(window.innerHeight,document.documentElement.clientHeight||1e9,vv?vv.height:1e9);document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>{for(const d of[60,250,600,1200])setTimeout(set,d);});addEventListener('pageshow',set);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100);});})();
+(function(){const set=()=>{const vv=window.visualViewport,h=Math.min(window.innerHeight,document.documentElement.clientHeight||1e9,vv?vv.height:1e9);document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');if(innerWidth>innerHeight){try{window.scrollTo(0,0);const se=document.scrollingElement||document.documentElement;se.scrollTop=0;se.scrollLeft=0;document.body.scrollTop=0;}catch(e){}}};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>{for(const d of[60,250,600,1200])setTimeout(set,d);});addEventListener('pageshow',set);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100);});})();
 {
 // ===== 盤面データ（経路はここだけを直せば変更できる） =====
 // 盤の寸法は実物写真（傾き補正後 1500×1000画素）から実測：外縁の帯19・外周の帯100・内枠の帯19・内側1区画245×240
