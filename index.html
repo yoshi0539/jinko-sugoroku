@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="沈香双六">
+<meta name="theme-color" content="#ffffff">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>沈香木画双六局 v3.3 試遊版</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;700&family=DotGothic16&family=Orbitron:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 正倉院の宝物を卓上に置いて、静かに研究しながら遊ぶ
+   IDEA: 沈香木画双六局の天板そのもの。杢目の羽目板・象牙の界線・矢羽根の木画帯・花形
+   PICTURE: 横向き画面の高さいっぱいに盤。右に陣と賽と操作をまとめた細い帳面
+   COLOUR/TYPE: 沈香の焦茶＋象牙＋緑青と朱の差し色／しっぽり明朝の題字と数字
+   LAYOUT: 横＝盤｜操作列、縦＝盤の下に操作（横向きを案内） */
+:root{color-scheme:dark;--bg:#120a06;--panel:#1d120b;--line:#3d2a1b;--ink:#f2e6c9;--muted:#b3a083;--gold:#d9b86e;--ivory:#efe2bf;--green:#6f9a66;--red:#b8423a;
+ --serif:"Shippori Mincho","Hiragino Mincho ProN","Yu Mincho",serif;--sat:env(safe-area-inset-top);--sab:env(safe-area-inset-bottom);--sal:env(safe-area-inset-left);--sar:env(safe-area-inset-right)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:radial-gradient(ellipse at 30% 40%,#2a180d,#0c0604 75%);color:var(--ink);font:14px/1.45 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
+body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+.app{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;height:var(--vh,100svh);padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
+.boardArea{display:flex;align-items:center;justify-content:center;min-height:0}
+#board{display:block;height:min(calc(var(--vh,100svh) - 12px - var(--sat) - var(--sab)),calc((100vw - 300px - var(--sal) - var(--sar))*.6727));width:auto;aspect-ratio:712/479;border-radius:6px;box-shadow:0 14px 40px #000c,0 0 0 1px #000;touch-action:none;-webkit-touch-callout:none;overflow:visible}
+.side>*{flex:none}
+.side{display:flex;flex-direction:column;gap:5px;overflow-y:auto;min-height:0;padding:2px 2px 8px;-webkit-overflow-scrolling:touch}
+header{display:flex;align-items:center;gap:5px}
+h1{font-family:var(--serif);font-size:15px;white-space:nowrap;line-height:1.1;margin:0;flex:1;color:var(--gold);font-weight:700;letter-spacing:.04em}
+h1 small{display:block;font:10px/1.3 -apple-system,"Hiragino Sans",sans-serif;color:var(--muted);letter-spacing:0}
+.tb{min-height:36px;padding:0 9px;border-radius:9px;border:1px solid var(--line);background:var(--panel);font-size:12px}
+.pl{display:flex;align-items:center;gap:7px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 6px}
+.pl.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.chip{width:22px;height:22px;border-radius:50%;flex:none;box-shadow:inset -3px -4px 6px #0006,0 1px 2px #000}
+.c0{background:radial-gradient(circle at 35% 30%,#fffbf2,#eadcb6 60%,#a88f60)}
+.c1{background:radial-gradient(circle at 35% 30%,#6d6660,#231e1b 55%,#050404);border:1px solid #8a7a66}
+.pn{font-family:var(--serif);font-weight:700;font-size:15px;white-space:nowrap;line-height:1.1}
+.pn em{font:400 10px/1.2 -apple-system,"Hiragino Sans",sans-serif;font-style:normal;color:var(--muted);display:block}
+.st{flex:1;display:flex;gap:7px;font-size:10px;color:var(--muted);flex-wrap:wrap;justify-content:flex-end;align-items:baseline}
+.st span{white-space:nowrap}.st b{color:var(--ink);font-size:14px;margin-left:1px;font-family:var(--serif)}
+.st .sc b{color:var(--gold);font-size:18px}.st .sc.hot b{color:#ff9f43}
+.res{touch-action:none;min-width:52px;min-height:40px;border-radius:9px;border:1px solid var(--line);background:#140b06;font-size:10px;line-height:1.05;padding:2px 5px}
+.res b{display:block;font-size:15px;font-family:var(--serif)}
+.res.can{border-color:#ffd36b;box-shadow:0 0 0 2px #ffd36b88;animation:pulse 1.2s infinite}.res.sel{background:#5a4320;border-color:#ffd36b}
+@keyframes pulse{50%{box-shadow:0 0 0 5px #ffd36b33}}
+.glow{opacity:.95}
+.row{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#cen{font-size:11px;color:var(--muted);gap:4px}
+#cen .cc{padding:1px 7px;border-radius:7px;border:1px solid var(--line);background:#140b06}
+#cen .cc.w{background:var(--ivory);color:#2a1a0a;border-color:var(--ivory)}#cen .cc.b{background:#0b0908;color:#eee;border-color:#666}
+.tog{min-height:30px;padding:0 9px;border-radius:15px;border:1px solid var(--line);background:#140b06;font-size:11px}.tog.on{border-color:var(--gold);color:var(--gold)}
+#warn{padding:5px 8px;border-radius:9px;background:#5a2a10;border:1px solid #ff9f43;color:#ffd0a0;font-size:12px}
+#status{font-size:13px;line-height:1.35;min-height:34px}
+#dice{display:flex;gap:6px;flex:1}
+.die{width:42px;height:42px;border-radius:9px;background:linear-gradient(145deg,#fbf4e2,#d9c8a0);display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:5px;box-shadow:0 3px 0 #7b6340,0 4px 8px #0008}
+.die i{width:8px;height:8px;border-radius:50%;background:#3a2414;place-self:center;visibility:hidden}.die i.v{visibility:visible}.die.p1 i.v{background:var(--red)}
+.die.used{opacity:.25;filter:grayscale(1)}.die.idle{opacity:.35}
+.go{min-height:42px;padding:0 14px;border-radius:11px;border:0;font-weight:700;font-size:14px;background:linear-gradient(#e7c37a,#b98b3e);color:#2a1a0a;box-shadow:0 3px 0 #6e5020}
+.sub{min-height:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel);font-size:13px}.sub:disabled{opacity:.35}
+.hide{display:none!important}
+#choice{padding:8px;border-radius:10px;background:#3a2a14;border:1px solid #ffd36b88;font-size:12px}#choice .row{margin-top:6px}
+#choice .opt-b{min-height:40px;padding:0 10px;border-radius:9px;border:1px solid #ffd36b;background:#ffd36b22;color:#ffe9b0;font-size:12px}
+#edit{padding:8px;border-radius:10px;background:#1f2a1a;border:1px solid #7fb36b;font-size:12px}#edit .sub.on{border-color:#ffd36b;background:#4a3a18}
+details{border-top:1px solid var(--line);padding-top:4px}summary{cursor:pointer;color:var(--gold);font-size:12px;min-height:30px;display:flex;align-items:center}
+#log{font-size:11px;color:var(--muted);max-height:150px;overflow:auto}#log div:first-child{color:var(--ink)}
+.note{font-size:10px;color:var(--muted);margin:2px 0 0}
+#rot{display:none}
+.modal{position:fixed;inset:0;background:#000b;display:flex;align-items:center;justify-content:center;z-index:9;padding:calc(8px + var(--sat)) calc(8px + var(--sar)) calc(8px + var(--sab)) calc(8px + var(--sal))}
+.sheet{background:#1d120b;border:1px solid var(--line);border-radius:14px;width:min(820px,100%);max-height:100%;overflow:auto;padding:14px 16px}
+.sheet h2{font-family:var(--serif);color:var(--gold);margin:0 0 8px;font-size:19px}
+.sheet h3{font-size:13px;color:var(--gold);margin:12px 0 4px}.sheet p,.sheet li{font-size:13px;margin:3px 0}.sheet ul{padding-left:1.2em;margin:3px 0}
+.cols{columns:2 300px;column-gap:24px}.cols>*{break-inside:avoid}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:6px 10px}
+.fg label{display:flex;flex-direction:column;font-size:11px;color:var(--muted);gap:2px}
+.fg select,.fg input{min-height:42px;border-radius:9px;border:1px solid var(--line);background:#130b06;padding:0 8px;font-size:16px;color:var(--ink)}
+.fg .wide{grid-column:1/-1}
+.prog{height:8px;border-radius:4px;background:#130b06;overflow:hidden;margin:10px 0}.prog i{display:block;height:100%;width:0;background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:12px}td{padding:4px;border-bottom:1px solid #3a2a1a}td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+#simOut{columns:2 280px;column-gap:20px}#simOut .row,#simOut textarea{column-span:all}
+textarea{width:100%;min-height:100px;border-radius:9px;border:1px solid var(--line);background:#130b06;font-size:12px;padding:8px;-webkit-user-select:text;user-select:text}
+.big{font-size:38px;font-weight:700;text-align:center;font-family:var(--serif);color:var(--gold);margin:6px 0}
+
+
+/* ===== シンプル・モダン意匠 ===== */
+html[data-skin=modern]{color-scheme:light;--bg:#f4f1ec;--panel:#ffffff;--line:#e4ded4;--ink:#1d1d1f;--muted:#8a8378;--gold:#0f766e;--ivory:#ffffff;--red:#e8590c;--serif:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+html[data-skin=modern],html[data-skin=modern] body{background:#f4f1ec}
+html[data-skin=modern] h1{color:#1d1d1f;font-weight:700;letter-spacing:.02em}
+html[data-skin=modern] h1 small{color:#8a8378;letter-spacing:.08em}
+html[data-skin=modern] #board{border-radius:10px;box-shadow:0 1px 2px #0000000f,0 8px 24px #0000001a}
+html[data-skin=modern] .tb,html[data-skin=modern] .sub,html[data-skin=modern] .tog,html[data-skin=modern] .res{background:#fff;border-color:#e4ded4;color:#1d1d1f}
+html[data-skin=modern] .tog.on{border-color:#0f766e;color:#0f766e;background:#0f766e0d}
+html[data-skin=modern] .pl{background:#fff;border-color:#ebe6de;box-shadow:0 1px 2px #0000000a}
+html[data-skin=modern] .pl.on{border-color:#0f766e;box-shadow:inset 0 0 0 1px #0f766e}
+html[data-skin=modern] .c0{background:radial-gradient(circle at 35% 30%,#fff,#f4f2ee 60%,#d6d0c6);border:1px solid #c9c1b4;box-shadow:0 1px 3px #0003}
+html[data-skin=modern] .c1{background:radial-gradient(circle at 35% 30%,#555,#2a2a2d 60%,#161618);border:0;box-shadow:0 1px 3px #0004}
+html[data-skin=modern] .st b,html[data-skin=modern] .res b{font-family:-apple-system,"Hiragino Sans",sans-serif;font-weight:700}
+html[data-skin=modern] .st .sc b{color:#0f766e}html[data-skin=modern] .st .sc.hot b{color:#e8590c}
+html[data-skin=modern] .res.can{border-color:#0f766e;box-shadow:0 0 0 2px #0f766e55}
+html[data-skin=modern] .res.sel{background:#0f766e;border-color:#0f766e;color:#fff}
+html[data-skin=modern] .go{background:#0f766e;color:#fff;box-shadow:0 1px 2px #0002;border-radius:12px}
+html[data-skin=modern] .die{background:#fff;box-shadow:0 1px 2px #0000001a,0 0 0 1px #e4ded4}
+html[data-skin=modern] .die i{background:#1d1d1f}html[data-skin=modern] .die.p1 i.v{background:#e8590c}
+html[data-skin=modern] #cen .cc{background:#fff;border-color:#e4ded4;color:#8a8378}
+html[data-skin=modern] #cen .cc.w{background:#fff;color:#1d1d1f;border-color:#1d1d1f}
+html[data-skin=modern] #cen .cc.b{background:#1d1d1f;color:#fff;border-color:#1d1d1f}
+html[data-skin=modern] #warn{background:#fff4ec;border-color:#e8590c;color:#9a3a06}
+html[data-skin=modern] #choice{background:#effaf8;border-color:#0f766e55}
+html[data-skin=modern] #choice .opt-b{border-color:#0f766e;background:#fff;color:#0f766e}
+html[data-skin=modern] #edit{background:#f0fdf4;border-color:#86efac}
+html[data-skin=modern] .modal{background:#0006}
+html[data-skin=modern] .sheet{background:#fff;border-color:#e4ded4}
+html[data-skin=modern] .fg select,html[data-skin=modern] .fg input,html[data-skin=modern] textarea{background:#faf8f5;border-color:#e4ded4;color:#1d1d1f}
+html[data-skin=modern] summary,html[data-skin=modern] .sheet h3{color:#0f766e}
+html[data-skin=modern] .sheet h2{color:#1d1d1f}
+html[data-skin=modern] #log div:first-child{color:#1d1d1f}
+html[data-skin=modern] td{border-color:#ebe6de}
+html[data-skin=minimal]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--line:#e3e3e3;--ink:#1a1a1a;--muted:#6b6b6b;--gold:#1a1a1a;--ivory:#ffffff;--red:#1a1a1a;--serif:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+html[data-skin=minimal],html[data-skin=minimal] body{background:#ffffff}
+html[data-skin=minimal] h1{color:#1a1a1a;font-weight:700;letter-spacing:.02em}
+html[data-skin=minimal] h1 small{color:#6b6b6b;letter-spacing:.08em}
+html[data-skin=minimal] #board{border-radius:10px;box-shadow:0 0 0 1px #e3e3e3}
+html[data-skin=minimal] .tb,html[data-skin=minimal] .sub,html[data-skin=minimal] .tog,html[data-skin=minimal] .res{background:#fff;border-color:#e3e3e3;color:#1a1a1a}
+html[data-skin=minimal] .tog.on{border-color:#1a1a1a;color:#1a1a1a;background:#1a1a1a0a}
+html[data-skin=minimal] .pl{background:#fff;border-color:#e3e3e3;box-shadow:none}
+html[data-skin=minimal] .pl.on{border-color:#1a1a1a;box-shadow:inset 0 0 0 1px #1a1a1a}
+html[data-skin=minimal] .c0{background:#fff;border:1.5px solid #1a1a1a;box-shadow:none}
+html[data-skin=minimal] .c1{background:#1a1a1a;border:1.5px solid #1a1a1a;box-shadow:none}
+html[data-skin=minimal] .st b,html[data-skin=minimal] .res b{font-family:-apple-system,"Hiragino Sans",sans-serif;font-weight:700}
+html[data-skin=minimal] .st .sc b{color:#1a1a1a}html[data-skin=minimal] .st .sc.hot b{color:#1a1a1a}
+html[data-skin=minimal] .res.can{border-color:#1f9077;box-shadow:0 0 0 2px #1f907744}
+html[data-skin=minimal] .res.sel{background:#1f9077;border-color:#1f9077;color:#fff}
+html[data-skin=minimal] .go{background:#1a1a1a;color:#fff;box-shadow:none;border-radius:10px}
+html[data-skin=minimal] .die{background:#fff;box-shadow:0 0 0 1px #1a1a1a}
+html[data-skin=minimal] .die i{background:#1a1a1a}html[data-skin=minimal] .die.p1 i.v{background:#1a1a1a}
+html[data-skin=minimal] #cen .cc{background:#fff;border-color:#e3e3e3;color:#6b6b6b}
+html[data-skin=minimal] #cen .cc.w{background:#fff;color:#1a1a1a;border-color:#1a1a1a}
+html[data-skin=minimal] #cen .cc.b{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+html[data-skin=minimal] #warn{background:#f5f5f5;border-color:#1a1a1a;color:#1a1a1a}
+html[data-skin=minimal] #choice{background:#f5f5f5;border-color:#1a1a1a44}
+html[data-skin=minimal] #choice .opt-b{border-color:#1f9077;background:#fff;color:#1f9077}
+html[data-skin=minimal] #edit{background:#f5f5f5;border-color:#bdbdbd}
+html[data-skin=minimal] .modal{background:#0006}
+html[data-skin=minimal] .sheet{background:#fff;border-color:#e3e3e3}
+html[data-skin=minimal] .fg select,html[data-skin=minimal] .fg input,html[data-skin=minimal] textarea{background:#fafafa;border-color:#e3e3e3;color:#1a1a1a}
+html[data-skin=minimal] summary,html[data-skin=minimal] .sheet h3{color:#1a1a1a}
+html[data-skin=minimal] .sheet h2{color:#1a1a1a}
+html[data-skin=minimal] #log div:first-child{color:#1a1a1a}
+html[data-skin=minimal] td{border-color:#e3e3e3}
+html[data-skin=mono]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--line:#e3e3e3;--ink:#1a1a1a;--muted:#6b6b6b;--gold:#1a1a1a;--ivory:#ffffff;--red:#1a1a1a;--serif:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+html[data-skin=mono],html[data-skin=mono] body{background:#ffffff}
+html[data-skin=mono] h1{color:#1a1a1a;font-weight:700;letter-spacing:.02em}
+html[data-skin=mono] h1 small{color:#6b6b6b;letter-spacing:.08em}
+html[data-skin=mono] #board{border-radius:10px;box-shadow:0 0 0 1px #e3e3e3}
+html[data-skin=mono] .tb,html[data-skin=mono] .sub,html[data-skin=mono] .tog,html[data-skin=mono] .res{background:#fff;border-color:#e3e3e3;color:#1a1a1a}
+html[data-skin=mono] .tog.on{border-color:#1a1a1a;color:#1a1a1a;background:#1a1a1a0a}
+html[data-skin=mono] .pl{background:#fff;border-color:#e3e3e3;box-shadow:none}
+html[data-skin=mono] .pl.on{border-color:#1a1a1a;box-shadow:inset 0 0 0 1px #1a1a1a}
+html[data-skin=mono] .c0{background:#fff;border:1.5px solid #1a1a1a;box-shadow:none}
+html[data-skin=mono] .c1{background:#1a1a1a;border:1.5px solid #1a1a1a;box-shadow:none}
+html[data-skin=mono] .st b,html[data-skin=mono] .res b{font-family:-apple-system,"Hiragino Sans",sans-serif;font-weight:700}
+html[data-skin=mono] .st .sc b{color:#1a1a1a}html[data-skin=mono] .st .sc.hot b{color:#1a1a1a}
+html[data-skin=mono] .res.can{border-color:#1f9077;box-shadow:0 0 0 2px #1f907744}
+html[data-skin=mono] .res.sel{background:#1f9077;border-color:#1f9077;color:#fff}
+html[data-skin=mono] .go{background:#1a1a1a;color:#fff;box-shadow:none;border-radius:10px}
+html[data-skin=mono] .die{background:#fff;box-shadow:0 0 0 1px #1a1a1a}
+html[data-skin=mono] .die i{background:#1a1a1a}html[data-skin=mono] .die.p1 i.v{background:#1a1a1a}
+html[data-skin=mono] #cen .cc{background:#fff;border-color:#e3e3e3;color:#6b6b6b}
+html[data-skin=mono] #cen .cc.w{background:#fff;color:#1a1a1a;border-color:#1a1a1a}
+html[data-skin=mono] #cen .cc.b{background:#1a1a1a;color:#fff;border-color:#1a1a1a}
+html[data-skin=mono] #warn{background:#f5f5f5;border-color:#1a1a1a;color:#1a1a1a}
+html[data-skin=mono] #choice{background:#f5f5f5;border-color:#1a1a1a44}
+html[data-skin=mono] #choice .opt-b{border-color:#1f9077;background:#fff;color:#1f9077}
+html[data-skin=mono] #edit{background:#f5f5f5;border-color:#bdbdbd}
+html[data-skin=mono] .modal{background:#0006}
+html[data-skin=mono] .sheet{background:#fff;border-color:#e3e3e3}
+html[data-skin=mono] .fg select,html[data-skin=mono] .fg input,html[data-skin=mono] textarea{background:#fafafa;border-color:#e3e3e3;color:#1a1a1a}
+html[data-skin=mono] summary,html[data-skin=mono] .sheet h3{color:#1a1a1a}
+html[data-skin=mono] .sheet h2{color:#1a1a1a}
+html[data-skin=mono] #log div:first-child{color:#1a1a1a}
+html[data-skin=mono] td{border-color:#e3e3e3}
+html[data-skin=ruri]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--line:#e3e3e3;--ink:#1a1a1a;--muted:#6b6b6b;--gold:#1a1a1a;--ivory:#ffffff;--red:#1a1a1a;--serif:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+html[data-skin=ruri],html[data-skin=ruri] body{background:#ffffff}
+html[data-skin=ruri] h1{color:#1a1a1a;font-weight:700;letter-spacing:.02em}
+html[data-skin=ruri] h1 small{color:#6b6b6b;letter-spacing:.08em}
+html[data-skin=ruri] #board{border-radius:10px;box-shadow:0 0 0 1px #e3e3e3}
+html[data-skin=ruri] .tb,html[data-skin=ruri] .sub,html[data-skin=ruri] .tog,html[data-skin=ruri] .res{background:#fff;border-color:#e3e3e3;color:#1a1a1a}
+html[data-skin=ruri] .tog.on{border-color:#1a1a1a;color:#1a1a1a;background:#1a1a1a0a}
+html[data-skin=ruri] .pl{background:#fff;border-color:#e3e3e3;box-shadow:none}
+html[data-skin=ruri] .pl.on{border-color:#1a1a1a;box-shadow:inset 0 0 0 1px #1a1a1a}
+html[data-skin=ruri] .c0{background:radial-gradient(circle at 35% 30%,#fbffd9,#dcef86 30%,#a9c63f 75%,#7d9a22);border:1px solid #7d9a22;box-shadow:0 3px 5px #c6df5a66}
+html[data-skin=ruri] .c1{background:radial-gradient(circle at 35% 30%,#a6efc0,#3cb36c 30%,#11743f 75%,#0b5a32);border:1px solid #0b5a32;box-shadow:0 3px 5px #1f9a5566}
+html[data-skin=ruri] .st b,html[data-skin=ruri] .res b{font-family:-apple-system,"Hiragino Sans",sans-serif;font-weight:700}
+html[data-skin=ruri] .st .sc b{color:#1a1a1a}html[data-skin=ruri] .st .sc.hot b{color:#1a1a1a}
+html[data-skin=ruri] .res.can{border-color:#2d78a6;box-shadow:0 0 0 2px #2d78a644}
+html[data-skin=ruri] .res.sel{background:#2d78a6;border-color:#2d78a6;color:#fff}
+html[data-skin=ruri] .go{background:#1a1a1a;color:#fff;box-shadow:none;border-radius:10px}
+html[data-skin=ruri] .die{background:#fff;box-shadow:0 0 0 1px #1a1a1a}
+html[data-skin=ruri] .die i{background:#1a1a1a}html[data-skin=ruri] .die.p1 i.v{background:#1a1a1a}
+html[data-skin=ruri] #cen .cc{background:#fff;border-color:#e3e3e3;color:#6b6b6b}
+html[data-skin=ruri] #cen .cc.w{background:#eef6c8;color:#3b4a0c;border-color:#7d9a22}
+html[data-skin=ruri] #cen .cc.b{background:#11743f;color:#fff;border-color:#0b5a32}
+html[data-skin=ruri] #warn{background:#f5f5f5;border-color:#1a1a1a;color:#1a1a1a}
+html[data-skin=ruri] #choice{background:#f5f5f5;border-color:#1a1a1a44}
+html[data-skin=ruri] #choice .opt-b{border-color:#2d78a6;background:#fff;color:#2d78a6}
+html[data-skin=ruri] #edit{background:#f5f5f5;border-color:#bdbdbd}
+html[data-skin=ruri] .modal{background:#0006}
+html[data-skin=ruri] .sheet{background:#fff;border-color:#e3e3e3}
+html[data-skin=ruri] .fg select,html[data-skin=ruri] .fg input,html[data-skin=ruri] textarea{background:#fafafa;border-color:#e3e3e3;color:#1a1a1a}
+html[data-skin=ruri] summary,html[data-skin=ruri] .sheet h3{color:#1a1a1a}
+html[data-skin=ruri] .sheet h2{color:#1a1a1a}
+html[data-skin=ruri] #log div:first-child{color:#1a1a1a}
+html[data-skin=ruri] td{border-color:#e3e3e3}
+/* ===== サイバーパンク意匠 ===== */
+html[data-skin=cyber]{--bg:#04050b;--panel:#0a0d1c;--line:#1d2a4a;--ink:#e6f7ff;--muted:#7f93b8;--gold:#22e6ff;--ivory:#c9fbff;--red:#ff2bd6;--serif:"DotGothic16","Orbitron",monospace}
+html[data-skin=cyber] body{background:radial-gradient(ellipse at 15% 10%,#2a0c3d 0,transparent 45%),radial-gradient(ellipse at 90% 90%,#06324a 0,transparent 50%),linear-gradient(#04050b,#04050b);}
+html[data-skin=cyber] body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(transparent 96%,#22e6ff10 96%) 0 0/100% 4px,linear-gradient(90deg,#22e6ff08 1px,transparent 1px) 0 0/40px 40px,linear-gradient(#22e6ff08 1px,transparent 1px) 0 0/40px 40px;z-index:0}
+html[data-skin=cyber] .app{position:relative;z-index:1}
+html[data-skin=cyber] h1{color:#22e6ff;text-shadow:0 0 6px #22e6ffaa,0 0 18px #22e6ff55;letter-spacing:.08em}
+html[data-skin=cyber] h1 small{color:#ff2bd6;font-family:"Orbitron",sans-serif;letter-spacing:.12em;text-shadow:0 0 6px #ff2bd666}
+html[data-skin=cyber] #board{border-radius:4px;box-shadow:0 0 0 1px #22e6ff66,0 0 24px #22e6ff33,0 0 60px #ff2bd622}
+html[data-skin=cyber] .tb,html[data-skin=cyber] .sub,html[data-skin=cyber] .tog,html[data-skin=cyber] .res{background:#070a16;border-color:#24345c;color:#cfe9ff}
+html[data-skin=cyber] .tb:active,html[data-skin=cyber] .sub:active{border-color:#22e6ff}
+html[data-skin=cyber] .pl{background:linear-gradient(90deg,#0a0d1c,#0c0a1e);border-color:#1d2a4a;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px))}
+html[data-skin=cyber] .pl.on{border-color:#22e6ff;box-shadow:inset 0 0 0 1px #22e6ff,inset 0 0 18px #22e6ff22}
+html[data-skin=cyber] .c0{background:radial-gradient(circle at 35% 30%,#fff,#c9fbff 45%,#1bb8d8);box-shadow:0 0 8px #22e6ffaa}
+html[data-skin=cyber] .c1{background:radial-gradient(circle at 35% 30%,#5a2a6e,#1a0b24 50%,#05020a);border-color:#ff2bd6;box-shadow:0 0 8px #ff2bd6aa}
+html[data-skin=cyber] .st b,html[data-skin=cyber] .res b{font-family:"Orbitron",sans-serif}
+html[data-skin=cyber] .st .sc b{color:#22e6ff;text-shadow:0 0 8px #22e6ff88}html[data-skin=cyber] .st .sc.hot b{color:#ff2bd6;text-shadow:0 0 8px #ff2bd6}
+html[data-skin=cyber] .res.can{border-color:#22e6ff;box-shadow:0 0 0 2px #22e6ff88}
+html[data-skin=cyber] .res.sel{background:#08303d;border-color:#22e6ff}
+html[data-skin=cyber] .go{background:linear-gradient(90deg,#22e6ff,#7a5cff 55%,#ff2bd6);color:#03040a;box-shadow:0 0 14px #22e6ff55,0 3px 0 #3a1a6a;font-family:"DotGothic16",sans-serif;letter-spacing:.06em}
+html[data-skin=cyber] .die{background:#070a16;box-shadow:0 0 0 1px #22e6ff,0 0 12px #22e6ff55}
+html[data-skin=cyber] .die i{background:#22e6ff;box-shadow:0 0 6px #22e6ff}html[data-skin=cyber] .die.p1 i.v{background:#ff2bd6;box-shadow:0 0 6px #ff2bd6}
+html[data-skin=cyber] #cen .cc{background:#070a16;border-color:#24345c}
+html[data-skin=cyber] #cen .cc.w{background:#c9fbff;color:#04121a;border-color:#c9fbff;box-shadow:0 0 8px #22e6ff88}
+html[data-skin=cyber] #cen .cc.b{background:#1a0b24;color:#ffd6f6;border-color:#ff2bd6;box-shadow:0 0 8px #ff2bd688}
+html[data-skin=cyber] #warn{background:#2a0626;border-color:#ff2bd6;color:#ffc6f2;box-shadow:0 0 12px #ff2bd655}
+html[data-skin=cyber] #choice{background:#06202a;border-color:#22e6ff88}
+html[data-skin=cyber] #choice .opt-b{border-color:#22e6ff;background:#22e6ff1a;color:#c9fbff}
+html[data-skin=cyber] .sheet{background:#070a16;border-color:#22e6ff55;box-shadow:0 0 30px #22e6ff22}
+html[data-skin=cyber] .fg select,html[data-skin=cyber] .fg input,html[data-skin=cyber] textarea{background:#04050b;border-color:#24345c}
+html[data-skin=cyber] summary,html[data-skin=cyber] .sheet h3{color:#22e6ff}
+html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
+@media (orientation:portrait){
+ html,body{overflow:auto}
+ .app{display:block;height:auto;padding:calc(8px + var(--sat)) 8px calc(16px + var(--sab))}
+ #board{width:100%;height:auto;margin:6px 0}
+ .side{overflow:visible}
+ #rot{display:block;font-size:12px;color:var(--gold);text-align:center;padding:6px;border:1px dashed var(--line);border-radius:9px;margin-bottom:6px}
+}
+@media (orientation:landscape) and (max-height:430px){.note{display:none}#status{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.glow,.res.can{animation:none}}
+</style>
+</head>
+<body>
+<div class="app">
+<div id="rot">スマホを横向きにすると、盤を画面いっぱいに表示できます</div>
+<div class="boardArea"><svg id="board" viewBox="-6 -6 712 479" aria-label="盤面"><g id="stat"></g><g id="paths"></g><g id="dyn"></g><g id="fly" pointer-events="none"></g><g id="fly2" pointer-events="none"></g></svg></div>
+<aside class="side">
+<header><h1>沈香木画双六局<small>v3.3</small></h1>
+<button class="tb" id="bSet">設定</button><button class="tb" id="bSim">分析</button><button class="tb" id="bRules">ルール</button></header>
+<div class="pl" id="pl0"></div>
+<div class="pl" id="pl1"></div>
+<div class="row" id="cen"></div>
+<div id="warn" class="hide"></div>
+<div id="status"></div>
+<div class="row" id="playbar"><div id="dice"></div><button class="go" id="bRoll">賽を振る</button><button class="go hide" id="bEnd">手番終了</button></div>
+<div id="choice" class="hide"><div id="choiceTxt"></div><div class="row" id="choiceBtns"></div></div>
+<div id="edit" class="hide">
+<div><b>研究モード（自由配置）</b>　マスをタップして駒を置く・取る</div>
+<div class="row" style="margin-top:6px"><button class="sub on" data-tool="0">白を置く</button><button class="sub" data-tool="1">黒を置く</button><button class="sub" data-tool="x">1個取る</button><button class="sub" id="eClear">全消去</button></div>
+<div class="row" style="margin-top:6px"><label style="font-size:12px">先手 <select id="eTurn" style="min-height:38px;border-radius:8px;background:#130b06;border:1px solid var(--line);font-size:16px"><option value="0">白</option><option value="1">黒</option></select></label>
+<button class="go" id="eStart">この局面で開始</button><button class="sub" id="eCancel">やめる</button></div>
+</div>
+<div class="row"><button class="sub" id="bUndo">1手戻す</button><button class="sub" id="bRestart">はじめから</button><button class="sub" id="bResign">投了</button><button class="sub hide" id="bPause">一時停止</button><button class="sub hide" id="bSpeed">速度：通常</button></div>
+<div class="row"><button class="tog" id="tNum">マス番号</button><button class="tog" id="tPath">侵入経路</button></div>
+<details><summary>対局履歴</summary><div class="row" style="margin:4px 0"><button class="sub" id="bCopyLog">履歴をコピー</button></div><div id="log"></div></details>
+<p class="note">盤面観察・数学的分析・自動対戦で検討中の復元仮説です。盤の寸法・区画の色・飾りの位置は正倉院の天板写真から実測し、飾りは写真を下敷きに清書したものです（写真そのものではありません）。</p>
+</aside>
+</div>
+
+<div class="modal hide" id="mSet"><div class="sheet">
+<h2>設定・新しい対局</h2>
+<div class="fg" id="setForm"></div>
+<div class="row" style="margin-top:14px"><button class="go" id="sStart" style="flex:1">この設定で開始</button><button class="sub" id="sEdit">研究モードで配置</button></div>
+<div class="row" style="margin-top:8px"><button class="sub" id="sDefault">既定に戻す</button><button class="sub" id="sClose">閉じる</button></div>
+<p class="note">※「満杯時の処理」は既定（入口に留まる）のみ実装。Cマスからの自力移動・復帰位置・復帰に要する賽数は仕様どおり固定です。</p>
+</div></div>
+
+<div class="modal hide" id="mSim"><div class="sheet">
+<h2>自動対戦シミュレーション</h2>
+<p style="font-size:12px;color:var(--muted)">「設定」で選んでいるルールと初期配置で、CPU同士を対戦させます。</p>
+<div class="fg">
+<label>対局数<select id="simN"><option>100</option><option selected>1000</option><option>10000</option></select></label>
+<label>最大手番数<input id="simMax" type="number" inputmode="numeric" value="500"></label>
+<label>乱数シード<input id="simSeed" type="number" inputmode="numeric" value="1"></label>
+<label>CPUの読み<select id="simMode"><option value="fast">高速（1手ずつ評価）</option><option value="full">精密（手番全体を探索）</option></select></label>
+<label>白の戦術<select id="simW"></select></label>
+<label>黒の戦術<select id="simB"></select></label>
+</div>
+<div class="row" style="margin-top:12px"><button class="go" id="simRun" style="flex:1">実行</button><button class="sub" id="simStop" disabled>中止</button><button class="sub" id="simClose">閉じる</button></div>
+<div class="prog"><i id="simBar"></i></div><div id="simMsg" style="font-size:12px;color:var(--muted)"></div>
+<div id="simOut"></div>
+</div></div>
+
+<div class="modal hide" id="mRules"><div class="sheet">
+<h2>v3.3 試遊ルール</h2><div class="cols">
+<p>2人・各15駒・賽2個。外周20・内周12・中央3の計35マス。内周と外周はどちらも反時計回り。</p>
+<h3>勝利</h3><ul><li>内側15マス（I1〜I12・C1〜C3）のうち8マスを支配し、相手の反撃手番を経て、次の自分の手番開始時にも8マス以上なら勝ち。1駒でも2駒以上でも1マス。</li></ul>
+<h3>賽</h3><ul><li>出目は独立。同じ駒に続けて使う／別の駒に使う、順番も自由。合法手がある限り両方使う。ゾロ目は通常2回（設定で4回）。</li></ul>
+<h3>内周</h3><ul><li>空き・自駒に着地可。相手1駒は切る。相手2駒以上には着地不可。途中は通過可。</li>
+<li>外周へ出られるのは四隅（I1→O1・I5→O7・I7→O11・I11→O17）だけ。接続を1歩と数える。出撃直後に外周角へ止まったときは侵入しない。</li></ul>
+<h3>外周</h3><ul><li>自駒に重ねて着地できる（設定で1マス1駒に変更可）。相手1駒は切る。相手2駒以上には着地不可。</li>
+<li>外周マスの黒い▼が入口（外周→内側）、内周の四隅マスの白抜き▲が出口（内側→外周）。</li>
+<li>奇数番号の入口にちょうど止まると内部へ侵入（既定は強制）。通過では侵入しない。</li></ul>
+<h3>侵入経路</h3><ul><li>経路は固定で途中で曲がれない。先頭から判定：空き→停止／相手1→切って停止／自分1→重なるか飛び越えるか選択／自分2以上・相手2以上→飛び越える。停止できる場所がなければ入口に留まる。</li>
+<li>C2へは左右の横断経路（O9・O19）だけで到達。Cは最大2駒で、置いた駒は動かせない。</li></ul>
+<h3>捕獲と復帰</h3><ul><li>切られた駒は控えへ。復帰先は自陣角（白：I1/I11、黒：I5/I7）。相手駒のある角へは復帰不可。</li><li>相手陣の角を自駒で占めているときは、そこにも復帰できる（設定で無効にできる）。</li><li>既定では賽を振る前に復帰する。控え1個なら復帰して賽は1個だけ振る。控え2個以上なら2個復帰して、その手番は賽なし。両方の角が塞がれていれば、普通に賽2個を振る。</li><li>設定で「賽を振った後に出目を1個使って復帰」にも切り替え可能。</li></ul>
+<h3>自陣の両隅</h3><ul><li>自陣の両隅（白：I1/I11、黒：I5/I7）がどちらも相手駒に取られた状態で手番を迎えたら、その手番のうちに1か所でも取り返す。取り返せず、控えに駒が残っていれば負け。ただし相手陣の角を押さえていれば、そこから復帰できるので負けにならない（設定で「控えがなくても負け」「負けにしない」に変更可）。</li></ul>
+<h3>操作</h3><ul><li>光る駒（または控え）をタップ／ドラッグすると、行き先候補と使う賽の目が出ます。入口の候補の上までドラッグすると侵入先が出るので、そこで離せます。</li></ul>
+</div><div class="row" style="margin-top:14px"><button class="go" id="rClose" style="flex:1">閉じる</button></div>
+</div></div>
+
+<div class="modal hide" id="mResign"><div class="sheet" style="max-width:420px">
+<h2>投了しますか？</h2><p id="rTxt"></p>
+<div class="row" style="margin-top:14px"><button class="go" id="rYes" style="flex:1">投了する</button><button class="sub" id="rNo" style="flex:1">続ける</button></div>
+</div></div>
+<div class="modal hide" id="mConfirm"><div class="sheet" style="max-width:420px">
+<h2>はじめから対局しますか？</h2><p>今の対局は終了し、同じ設定で新しい対局を第1手から始めます。</p>
+<div class="row" style="margin-top:14px"><button class="go" id="cYes" style="flex:1">はじめから</button><button class="sub" id="cNo" style="flex:1">続ける</button></div>
+</div></div>
+<div class="modal hide" id="mOver"><div class="sheet">
+<h2>決着</h2><div class="big" id="overTitle"></div><p id="overTxt" style="text-align:center"></p>
+<div class="row"><button class="go" id="oAgain" style="flex:1">もう一局</button><button class="sub" id="oClose">盤を見る</button></div>
+</div></div>
+
+<script>
+(function(){const set=()=>{const h=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>setTimeout(set,250));})();
+{
+// ===== 盤面データ（経路はここだけを直せば変更できる） =====
+// 盤の寸法は実物写真（傾き補正後 1500×1000画素）から実測：外縁の帯19・外周の帯100・内枠の帯19・内側1区画245×240
+const PXK=700/1500;
+const BW=700,BH=1000*PXK,BAND=138*PXK;
+const IX0=138*PXK,IX1=1363*PXK,IY0=139*PXK,IY1=860*PXK,CWX=(IX1-IX0)/5,CWY=(IY1-IY0)/3,CW=Math.min(CWX,CWY);
+const OST=19*PXK,OFB=119.5*PXK,OC=(OST+OFB)/2;
+const CELLS=[],IDX={};
+function addCell(name,t,x,y){IDX[name]=CELLS.length;CELLS.push({name,t,x,y});}
+const _cx=c=>IX0+CWX*(c+.5),_ry=r=>IY0+CWY*(r+.5);
+// 外周は実物どおり帯の区画：長辺は角＋5区画（内側の列に揃う）、短辺は3区画（段に揃う）
+const _ox=i=>i===0?OC:i===6?BW-OC:_cx(i-1);
+for(let i=0;i<7;i++)addCell('O'+(i+1),'O',_ox(i),OC);
+addCell('O8','O',BW-OC,_ry(0));addCell('O9','O',BW-OC,_ry(1));addCell('O10','O',BW-OC,_ry(2));
+for(let i=0;i<7;i++)addCell('O'+(11+i),'O',_ox(6-i),BH-OC);
+addCell('O18','O',OC,_ry(2));addCell('O19','O',OC,_ry(1));addCell('O20','O',OC,_ry(0));
+[['I1',0,0],['I2',1,0],['I3',2,0],['I4',3,0],['I5',4,0],['I6',4,1],['I7',4,2],['I8',3,2],['I9',2,2],['I10',1,2],['I11',0,2],['I12',0,1],['C1',1,1],['C2',2,1],['C3',3,1]]
+ .forEach(([n,c,r])=>addCell(n,n[0],_cx(c),_ry(r)));
+const NC=CELLS.length; // 35
+const isO=c=>c<20,isI=c=>c>=20&&c<32,isC=c=>c>=32;
+// 反時計回り：O(n)→O(n-1)、I(n)→I(n-1)
+const OUT_NEXT=c=>(c+19)%20;
+const IN_NEXT=c=>20+((c-20)+11)%12;
+const PATHS={
+ O3:['I2','C1','I10'],O5:['I4','C3','I8'],O9:['I6','C3','C2','C1','I12'],
+ O13:['I8','C3','I4'],O15:['I10','C1','I2'],O19:['I12','C1','C2','C3','I6']};
+const CORNER_PATHS={
+ simple:{O1:['I1'],O7:['I5'],O11:['I7'],O17:['I11']},
+ diag:{O1:['I1','C1','I9'],O7:['I5','C3','I9'],O11:['I7','C3','I3'],O17:['I11','C1','I3']}};
+const EXITS={I1:'O1',I5:'O7',I7:'O11',I11:'O17'};
+const RETURN_PTS=[['I1','I11'],['I5','I7']];
+const SETUPS={
+ A:[{I1:5,I4:3,I8:5,I11:2},{I7:5,I10:3,I2:5,I5:2}],
+ B:[{I1:5,I3:3,I8:5,I11:2},{I7:5,I9:3,I2:5,I5:2}],
+ C:[{I1:4,I3:4,I8:4,I11:3},{I7:4,I9:4,I2:4,I5:3}],
+ D:[{I1:5,I3:5,I11:5},{I7:5,I9:5,I5:5}],
+ E:[{I1:5,I9:5,I11:5},{I7:5,I3:5,I5:5}],
+ F:[{I1:5,I12:5,I11:5},{I5:5,I6:5,I7:5}]};
+const SETUP_NAMES={A:'A案 従来の4山',B:'B案 4山・中央進出抑制',C:'C案 4山均等',D:'D案 3山・上中央',E:'E案 3山・下中央（既定）',F:'F案 左右の陣'};
+
+// ===== 設定（暫定ルールはすべてここ） =====
+const DEFAULTS={pieces:15,dice:2,dbl4:false,setup:'E',win:8,winTiming:'next',outerStack:true,maxI:0,maxC:2,
+ jumpOwn1:true,jumpOpp2:true,forceInv:true,corner:'diag',fullPath:'stay',retPriority:true,retTiming:'before',siege:'reserve',retEnemy:true};
+let S={...DEFAULTS};
+const pathOf=e=>{const n=CELLS[e].name;const a=PATHS[n]||CORNER_PATHS[S.corner][n];return a?a.map(x=>IDX[x]):null;};
+const EXIT_OF=c=>EXITS[CELLS[c].name]!==undefined?IDX[EXITS[CELLS[c].name]]:-1;
+const isEntrance=c=>isO(c)&&(c%2===0); // O1,O3,...（idx偶数＝番号奇数）
+
+// ===== 盤面状態 =====
+function newBoard(){return{own:Array(NC).fill(-1),cnt:Array(NC).fill(0),res:[0,0]};}
+function cloneB(b){return{own:b.own.slice(),cnt:b.cnt.slice(),res:b.res.slice()};}
+function bkey(b){return b.own.join(',')+'|'+b.cnt.join(',')+'|'+b.res.join(',');}
+function setupBoard(key){const b=newBoard();const sp=SETUPS[key];
+ for(const p of[0,1]){const ent=Object.entries(sp[p]);const tot=ent.reduce((a,[,n])=>a+n,0);
+  let placed=0;const ns=ent.map(([c,n])=>{const v=Math.max(0,Math.round(n*S.pieces/tot));placed+=v;return[c,v];});
+  ns[0][1]+=S.pieces-placed;if(ns[0][1]<0)ns[0][1]=0;
+  for(const[c,n]of ns)if(n>0){b.own[IDX[c]]=p;b.cnt[IDX[c]]=n;}
+  b.res[p]=S.pieces-ns.reduce((a,[,n])=>a+n,0);}
+ return b;}
+function control(b,p){let n=0;for(let c=20;c<NC;c++)if(b.own[c]===p)n++;return n;}
+function total(b,p){let n=b.res[p];for(let c=0;c<NC;c++)if(b.own[c]===p)n+=b.cnt[c];return n;}
+
+// ===== 移動判定 =====
+function canLand(b,p,c){const o=b.own[c],n=b.cnt[c];if(n===0)return true;
+ if(o===p){if(isO(c))return S.outerStack;if(isC(c))return n<S.maxC;return !S.maxI||n<S.maxI;}
+ return n===1;}
+function invOpts(b,p,e){const path=pathOf(e),out=[];if(!path)return out;
+ for(let k=0;k<path.length;k++){const c=path[k],o=b.own[c],n=b.cnt[c],max=isC(c)?S.maxC:S.maxI,full=max&&n>=max;
+  if(n===0){out.push(k);break;}
+  if(o===p){if(n===1&&!full){out.push(k);if(!S.jumpOwn1)break;continue;}continue;}
+  if(n===1){out.push(k);break;}
+  if(!S.jumpOpp2)break;}
+ return out;}
+function removeFrom(b,p,c){if(c<0)b.res[p]--;else{b.cnt[c]--;if(!b.cnt[c])b.own[c]=-1;}}
+function placeAt(b,p,c){const q=1-p;let cut=0;if(b.own[c]===q){cut=b.cnt[c];b.res[q]+=cut;b.cnt[c]=0;b.own[c]=-1;}b.own[c]=p;b.cnt[c]++;return cut;}
+function withEntrance(b,p,base,res){ // base: move landing on outer cell
+ const L=base.land;
+ if(!isEntrance(L)||(base.k==='exit'&&base.d===1)){res.push({...base,inv:-1});return;}
+ const nb=cloneB(b);removeFrom(nb,p,base.from);
+ const opts=invOpts(nb,p,L);
+ if(!opts.length||!S.forceInv)res.push({...base,inv:-1});
+ const path=pathOf(L);for(const k of opts)res.push({...base,inv:k,cell:path[k]});}
+function genMoves(b,p,d){const res=[],q=1-p;
+ if(b.res[p]>0&&S.retTiming!=='before'){const rets=returnTargets(b,p).map(c=>({k:'ret',from:-1,d,land:c,inv:-1}));
+  res.push(...rets);if(S.retPriority&&rets.length)return res;}
+ for(let c=0;c<NC;c++){if(b.own[c]!==p||isC(c))continue;
+  if(isI(c)){let t=c;for(let i=0;i<d;i++)t=IN_NEXT(t);if(canLand(b,p,t))res.push({k:'in',from:c,d,land:t,inv:-1});
+   const ex=EXIT_OF(c);if(ex>=0){let t2=ex;for(let i=1;i<d;i++)t2=OUT_NEXT(t2);if(canLand(b,p,t2))withEntrance(b,p,{k:'exit',from:c,d,land:t2},res);}}
+  else{let t=c;for(let i=0;i<d;i++)t=OUT_NEXT(t);if(canLand(b,p,t))withEntrance(b,p,{k:'out',from:c,d,land:t},res);}}
+ return res;}
+function applyMove(b,p,m){const n=cloneB(b);removeFrom(n,p,m.from);
+ if(m.inv>=0){const q=1-p;if(n.own[m.land]===q){n.res[q]+=n.cnt[m.land];n.cnt[m.land]=0;n.own[m.land]=-1;}placeAt(n,p,m.cell);}
+ else placeAt(n,p,m.land);
+ return n;}
+// 統計用イベント
+function moveEvents(b,p,m){const q=1-p,ev={cut:0,ret:m.k==='ret',exit:m.k==='exit',inv:m.inv>=0?CELLS[m.land].name:null,cArr:-1,j1:0,s1:0};
+ if(b.own[m.land]===q)ev.cut+=b.cnt[m.land];
+ if(m.inv>=0){const path=pathOf(m.land);const nb=cloneB(b);removeFrom(nb,p,m.from);
+  for(let k=0;k<m.inv;k++)if(nb.own[path[k]]===p&&nb.cnt[path[k]]===1)ev.j1++;
+  if(nb.own[m.cell]===p&&nb.cnt[m.cell]===1)ev.s1=1;if(nb.own[m.cell]===q)ev.cut+=nb.cnt[m.cell];
+  if(isC(m.cell))ev.cArr=m.cell-32;}
+ return ev;}
+
+// 手番開始時の復帰（賽1個分を消費）
+// 自陣の両隅（復帰地点）がどちらも相手駒に占められている状態
+function besieged(b,p){return RETURN_PTS[p].every(n=>b.own[IDX[n]]===1-p);}
+// 手番の開始時に両隅を取られていて、その手番の終わりにも取り返せていなければ負け（設定 siege）
+function siegeLost(b,p,startBesieged){if(S.siege==='off'||!startBesieged||!besieged(b,p))return false;
+ if(S.retEnemy&&RETURN_PTS[1-p].some(n=>b.own[IDX[n]]===p))return false; // 相手陣の角を押さえていれば、そこから復帰できるので負けにしない
+ return S.siege==='always'||b.res[p]>0;}
+// 復帰先：自陣の角（相手駒がいない所）＋設定 retEnemy のとき、自駒が占めている相手陣の角
+function returnTargets(b,p){if(b.res[p]<=0)return[];const own=RETURN_PTS[p].map(n=>IDX[n]).filter(c=>b.own[c]!==1-p&&canLand(b,p,c));
+ const enemy=S.retEnemy?RETURN_PTS[1-p].map(n=>IDX[n]).filter(c=>b.own[c]===p&&canLand(b,p,c)):[];return own.concat(enemy);}
+function returnNeed(b,p){return S.retTiming==='before'&&returnTargets(b,p).length?Math.min(b.res[p],S.dice):0;}
+function applyReturn(b,p,c){const n=cloneB(b);removeFrom(n,p,-1);placeAt(n,p,c);return n;}
+// 同点のときは乱数で選ぶ（先頭を選ぶと、白と黒で対称でない角を好んでしまい、白が有利になっていた）
+function cpuReturn(b,p,strat,rng){const ts=returnTargets(b,p);if(strat==='random')return ts[Math.floor(rng()*ts.length)];let best=ts[0],bv=-1e9;for(const c of ts){const v=evaluate(applyReturn(b,p,c),p,strat==='random'?'balance':strat)+rng()*0.2;if(v>bv){bv=v;best=c;}}return best;}
+const uniq=a=>[...new Set(a)];
+const removeOne=(a,v)=>{const r=a.slice();r.splice(r.indexOf(v),1);return r;};
+function maxUse(b,p,dice,memo){if(!dice.length)return 0;const key=bkey(b)+'#'+dice.join(',');const hit=memo.get(key);if(hit!==undefined)return hit;
+ let best=0;
+ outer:for(const d of uniq(dice)){const rest=removeOne(dice,d);for(const m of genMoves(b,p,d)){const v=1+maxUse(applyMove(b,p,m),p,rest,memo);if(v>best){best=v;if(best===dice.length)break outer;}}}
+ memo.set(key,best);return best;}
+function legalMoves(b,p,dice,memo){memo=memo||new Map();const M=maxUse(b,p,dice,memo);if(!M)return[];const out=[];
+ for(const d of uniq(dice)){const rest=removeOne(dice,d);for(const m of genMoves(b,p,d))if(1+maxUse(applyMove(b,p,m),p,rest,memo)===M)out.push(m);}
+ return out;}
+function rollDice(rng,n){if(n===undefined)n=S.dice;const v=[];for(let i=0;i<n;i++)v.push(Math.floor(rng()*6)+1);
+ if(S.dbl4&&v.length>=2&&v.every(x=>x===v[0]))return v.concat(v);return v;}
+
+// ===== CPU戦術 =====
+const STRATS={random:'ランダム型',defense:'守備重視型',expand:'支配拡大型',capture:'捕獲重視型',center:'中央進出重視型',balance:'バランス型'};
+const WEIGHTS={balance:[10,3,3,4,4],defense:[8,7,7,3,2],expand:[15,1,1.5,4,3],capture:[8,2,2,3,10],center:[9,3,3,12,3],random:[10,3,3,4,4]};
+function evalSide(b,p,w){let ctrl=0,safe=0,single=0,cen=0;
+ for(let c=20;c<NC;c++)if(b.own[c]===p){ctrl++;if(b.cnt[c]>=2)safe++;else single++;if(isC(c))cen+=b.cnt[c]>=2?1.5:1;}
+ let s=w[0]*ctrl+w[1]*safe-w[2]*single+w[3]*cen-w[4]*b.res[p];
+ if(ctrl>=S.win)s+=40;
+ if(S.siege!=='off'&&besieged(b,p))s-=S.siege==='always'||b.res[p]>0?60:25;
+ return s;}
+function evaluate(b,p,strat){const w=WEIGHTS[strat]||WEIGHTS.balance;return evalSide(b,p,w)-evalSide(b,1-p,w);}
+function cpuPlan(b,p,dice,strat,rng,mode){rng=rng||Math.random;const memo=new Map();
+ if(strat==='random'){const seq=[];let bb=b,dd=dice.slice();for(;;){const L=dd.length?legalMoves(bb,p,dd,memo):[];if(!L.length)break;const m=L[Math.floor(rng()*L.length)];seq.push(m);bb=applyMove(bb,p,m);dd=removeOne(dd,m.d);}return seq;}
+ if(mode==='fast'){const seq=[];let bb=b,dd=dice.slice();for(;;){const L=dd.length?legalMoves(bb,p,dd,memo):[];if(!L.length)break;let best=null,bv=-1e9;
+   for(const m of L){const v=evaluate(applyMove(bb,p,m),p,strat)+rng()*0.2;if(v>bv){bv=v;best=m;}}seq.push(best);bb=applyMove(bb,p,best);dd=removeOne(dd,best.d);}return seq;}
+ let best=null,bv=-1e9,nodes=0;const seen=new Set(),cap=mode==='deep'?6000:2500;
+ (function dfs(bb,dd,seq){if(nodes++>cap)return;const L=dd.length?legalMoves(bb,p,dd,memo):[];
+  if(!L.length){const v=evaluate(bb,p,strat)+rng()*0.2;if(v>bv){bv=v;best=seq.slice();}return;}
+  const k=bkey(bb)+'#'+dd.join(',');if(seen.has(k))return;seen.add(k);
+  for(const m of L){seq.push(m);dfs(applyMove(bb,p,m),removeOne(dd,m.d),seq);seq.pop();}})(b,dice,[]);
+ if(best)return best;return cpuPlan(b,p,dice,strat,rng,'fast');}
+
+// ===== 乱数 =====
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+
+// ===== 自動対戦（統計） =====
+function simGame(rng,strats,maxTurns,mode,st){let b=setupBoard(S.setup),t=0,turn=0,winner=-1,firstC=-1;
+ for(;turn<maxTurns;turn++){
+  if(S.winTiming==='next'&&control(b,t)>=S.win){winner=t;break;}
+  const sg0=besieged(b,t);
+  const need=returnNeed(b,t);for(let r=0;r<need;r++){const c=cpuReturn(b,t,strats[t],rng);if(c===undefined)break;b=applyReturn(b,t,c);st.returns++;}
+  const dice=rollDice(rng,S.dice-need);const plan=dice.length?cpuPlan(b,t,dice,strats[t],rng,mode):[];
+  for(const m of plan){const ev=moveEvents(b,t,m);st.captures+=ev.cut;if(ev.ret)st.returns++;if(ev.exit)st.exits++;
+   if(ev.inv){st.invasions++;st.pathUse[ev.inv]=(st.pathUse[ev.inv]||0)+1;}
+   if(ev.cArr>=0){st.cArrive[ev.cArr]++;if(firstC<0)firstC=turn+1;}st.own1Jump+=ev.j1;st.own1Stack+=ev.s1;
+   b=applyMove(b,t,m);}
+  let occ=0,sing=0;for(let c=20;c<NC;c++)if(b.cnt[c]){occ++;if(b.cnt[c]===1)sing++;}
+  if(occ){st.singleSum+=sing/occ;st.singleN++;}
+  for(const p of[0,1]){let o=0,i=0,c2=0;for(let c=0;c<NC;c++)if(b.own[c]===p){if(isO(c))o+=b.cnt[c];else if(isI(c))i+=b.cnt[c];else c2+=b.cnt[c];}
+   st.occ.outer+=o;st.occ.inner+=i;st.occ.center+=c2;st.occ.reserve+=b.res[p];}
+  if(siegeLost(b,t,sg0)){winner=1-t;st.siegeEnds=(st.siegeEnds||0)+1;turn++;break;}
+  if(S.winTiming==='immediate'&&control(b,t)>=S.win){winner=t;turn++;break;}
+  t=1-t;}
+ st.games++;st.turns.push(turn);if(winner>=0){st.decided++;st.wins[winner]++;}else st.undecided++;
+ if(firstC>0){st.firstCSum+=firstC;st.firstCN++;}
+ st.finalCtrl[0]+=control(b,0);st.finalCtrl[1]+=control(b,1);
+ return winner;}
+function newStats(){return{games:0,decided:0,undecided:0,wins:[0,0],turns:[],captures:0,returns:0,exits:0,invasions:0,pathUse:{},cArrive:[0,0,0],firstCSum:0,firstCN:0,own1Jump:0,own1Stack:0,singleSum:0,singleN:0,occ:{outer:0,inner:0,center:0,reserve:0},finalCtrl:[0,0]};}
+function summarize(st){const n=st.games||1,ts=st.turns.slice().sort((a,b)=>a-b),dec=st.turns;
+ const occT=st.occ.outer+st.occ.inner+st.occ.center+st.occ.reserve||1;
+ return{games:st.games,avgTurns:+(dec.reduce((a,b)=>a+b,0)/n).toFixed(2),medianTurns:ts.length?ts[Math.floor(ts.length/2)]:0,maxTurns:ts[ts.length-1]||0,minTurns:ts[0]||0,
+  decidedRate:+(st.decided/n).toFixed(4),undecidedRate:+(st.undecided/n).toFixed(4),firstWinRate:+(st.wins[0]/n).toFixed(4),secondWinRate:+(st.wins[1]/n).toFixed(4),
+  capturesPerGame:+(st.captures/n).toFixed(2),returnsPerGame:+(st.returns/n).toFixed(2),exitsPerGame:+(st.exits/n).toFixed(2),invasionsPerGame:+(st.invasions/n).toFixed(2),
+  pathUsePerGame:Object.fromEntries(Object.entries(st.pathUse).sort((a,b)=>parseInt(a[0].slice(1))-parseInt(b[0].slice(1))).map(([k,v])=>[k,+(v/n).toFixed(2)])),
+  centerArrivalsPerGame:{C1:+(st.cArrive[0]/n).toFixed(2),C2:+(st.cArrive[1]/n).toFixed(2),C3:+(st.cArrive[2]/n).toFixed(2)},
+  firstCenterTurnAvg:st.firstCN?+(st.firstCSum/st.firstCN).toFixed(2):null,own1JumpsPerGame:+(st.own1Jump/n).toFixed(2),own1StacksPerGame:+(st.own1Stack/n).toFixed(2),
+  singleRatio:st.singleN?+(st.singleSum/st.singleN).toFixed(4):0,
+  occupancy:{outer:+(st.occ.outer/occT).toFixed(4),inner:+(st.occ.inner/occT).toFixed(4),center:+(st.occ.center/occT).toFixed(4),reserve:+(st.occ.reserve/occT).toFixed(4)},
+  siegeEndRate:+((st.siegeEnds||0)/n).toFixed(4),
+  finalControlAvg:{white:+(st.finalCtrl[0]/n).toFixed(2),black:+(st.finalCtrl[1]/n).toFixed(2)}};}
+
+// ===== 画面・操作 =====
+const NAMES=['白','黒'];const NAMES_BY_SKIN={ruri:['浅緑','緑']};
+const $=id=>document.getElementById(id);
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const KEY='jinko-sugoroku-v32';
+const REDUCE=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const xy=c=>[CELLS[c].x,CELLS[c].y];
+const resPt=p=>[p?BW+50:-50,BH/2];
+const pr=c=>TH&&TH.real?(isO(c)?24:46):(isO(c)?20:32);
+const nm=c=>CELLS[c].name;
+let G=null,busy=false,down=null,speed=1;let CNT='off';try{CNT=localStorage.getItem('jinko-cnt')||'off';}catch(e){}
+
+const T={selSrc:null,cands:null,srcs:new Set(),view:null,choose:null,pre:null,drag:false,hover:null};
+const UI={num:false,path:false,tool:'0'};
+// 意匠（スキン）：サイバーパンク／正倉院
+const SKINS={
+ ruri:{glass:true,real:true,reach:'#1a1a1a',acc:'#2d78a6',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#2d78a6',last:'#9a9a9a',sel:'#2d78a6',edit:'#16a34a',
+  ptext:['#3b4a0c','#ffffff'],pstroke:['#7d9a22','#0b5a32'],glow:['#cfe85a','#25b866'],
+  pw:[['0','#f7ffc4',.3],['.5','#d6ea72',.5],['.82','#a9c83c',.8],['1','#6f8a18',.98]],pb:[['0','#8ff0b4',.3],['.5','#30b066',.55],['.82','#14804a',.85],['1','#08502c',.98]]},
+ mono:{real:true,reach:'#1a1a1a',acc:'#1f9077',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#1f9077',last:'#9a9a9a',sel:'#1f9077',edit:'#16a34a',
+  ptext:['#1a1a1a','#ffffff'],pstroke:['#1a1a1a','#ffffff'],
+  pw:[['0','#ffffff'],['1','#ffffff']],pb:[['0','#1a1a1a'],['1','#1a1a1a']]},
+ minimal:{reach:'#1a1a1a',acc:'#1f9077',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#1f9077',last:'#9a9a9a',sel:'#1f9077',edit:'#16a34a',
+  ptext:['#1a1a1a','#ffffff'],pstroke:['#1a1a1a','#ffffff'],
+  pw:[['0','#ffffff'],['1','#ffffff']],pb:[['0','#1a1a1a'],['1','#1a1a1a']]},
+ modern:{acc:'#0f766e',acc2:'#e8590c',ink:'#ffffff',inkA:'#ffffffee',path:'#0f766e',last:'#e8590c',sel:'#1d1d1f',edit:'#16a34a',
+  ptext:['#1d1d1f','#ffffff'],pstroke:['#bdb5a8','#000000'],
+  pw:[['0','#ffffff'],['.7','#f4f2ee'],['1','#dcd7cf']],pb:[['0','#4a4a4e'],['.6','#2a2a2d'],['1','#161618']]},
+ cyber:{acc:'#22e6ff',acc2:'#ff2bd6',ink:'#04121a',inkA:'#070a16dd',path:'#22e6ff',last:'#ff2bd6',sel:'#ffffff',edit:'#7dff9a',
+  ptext:['#062130','#ffd6f6'],pstroke:['#9ff6ff','#ff2bd6'],
+  pw:[['0','#ffffff'],['.45','#c9fbff'],['1','#1bb8d8']],pb:[['0','#5a2a6e'],['.5','#1a0b24'],['1','#05020a']]},
+ shoso:{acc:'#ffd36b',acc2:'#ff8a3d',ink:'#2a1a0a',inkA:'#2a1a0acc',path:'#f0d08a',last:'#ff9f43',sel:'#ffffff',edit:'#7fb36b',
+  ptext:['#3d2a17','#f3ede4'],pstroke:['#000c','#c9b48a'],
+  pw:[['0','#fffbf2'],['.55','#eadcb6'],['1','#a88f60']],pb:[['0','#6d6660'],['.45','#231e1b'],['1','#050404']]}};
+let SKIN='minimal';try{SKIN=localStorage.getItem('jinko-skin3')||'minimal';}catch(e){}
+if(!SKINS[SKIN])SKIN='minimal';
+let TH=SKINS[SKIN];const setNames=()=>{const n=NAMES_BY_SKIN[SKIN]||['白','黒'];NAMES[0]=n[0];NAMES[1]=n[1];};setNames();
+function setSkin(k){SKIN=SKINS[k]?k:'minimal';TH=SKINS[SKIN];setNames();document.documentElement.dataset.skin=SKIN;try{localStorage.setItem('jinko-skin3',SKIN);}catch(e){}buildStatic();drawPaths();if(G)render();}
+document.documentElement.dataset.skin=SKIN;
+const rnd=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch(e){return Math.random();}};
+const isCpu=t=>G.mode==='cvc'||(G.mode==='cpu'&&t===G.cpuSide);
+
+// ---- 静的な盤：実物写真（正倉院 沈香木画双六局 第2号 天板俯瞰）から実測・清書 ----
+// 盤面は写真座標（傾き補正後 1500×1000）で描き、1枚の画像にしてから表示する（描き直しを軽くするため）。
+const PANEL_TONES=["#5e4a41", "#674d43", "#6f5242", "#745643", "#694e41", "#6a4f41", "#5b483f", "#6d5143", "#604940", "#5e483f", "#5e493d", "#5b453d", "#543e3b", "#6a4c3e", "#6c5140", "#6c5041", "#57443f", "#664d42", "#594642", "#574643", "#5b4643", "#604640", "#4d3b3e", "#4f3d3e", "#684e41", "#5f493f", "#61483f", "#4f3c3b", "#553f3c", "#523d3d", "#604841", "#493b40", "#594340", "#61483f", "#644b40"]; // 各区画の色：写真の各羽目板の中央値
+// 木画の飾り：正倉院 天板の拡大写真から作成（座標は写真の画素、盤の幅=1500）。
+// 明るい部分（象牙・黄楊の渦巻き・葉・小花）は、同じ飾りを重ねて平均し左右対称にならした輪郭を写し取ったもの。
+// ハート・茎・紺の埋め木は、写真の傷みで輪郭が欠けるため、目盛りを重ねて描き起こした。
+const IV='#c8ae80',IVE='#8d7049',NAVY='#3b3138',GRN='#8b9c84',RED='#93604a';
+const LT={"side": "M106.19 40.86C104.59 40.03 104.20 39.34 104.05 37.12C103.85 33.93 104.72 33.37 109.42 33.65C112.89 33.86 113.08 33.71 113.21 30.64C113.32 27.99 112.87 26.21 111.23 22.94C109.36 19.20 106.48 16.55 101.42 13.93C97.06 11.66 91.58 12.15 90.90 14.87C90.80 15.25 90.99 16.12 91.39 17.18C92.12 19.09 92.08 20.08 91.25 21.26C89.85 23.22 87.49 23.21 85.52 21.23C82.28 18.00 83.77 12.78 88.61 10.42C93.61 7.97 100.11 8.96 105.62 13.01C106.59 13.72 107.88 14.56 108.50 14.88C109.85 15.58 112.54 18.31 113.93 20.39C116.29 23.93 117.17 27.35 116.95 32.12C116.85 34.43 116.69 34.89 115.42 36.65C115.03 37.19 114.36 38.24 113.92 38.99C112.81 40.90 111.70 41.49 109.25 41.48C107.75 41.48 107.14 41.35 106.19 40.86ZM128.42 40.95C127.32 40.29 124.58 36.13 123.91 34.09C122.25 29.00 124.03 22.68 128.55 17.71C130.12 15.98 130.85 15.38 132.15 14.78C133.04 14.36 134.41 13.52 135.20 12.92C140.51 8.84 146.95 7.96 152.21 10.58C154.73 11.84 156.75 14.63 156.75 16.84C156.75 20.59 152.73 23.88 150.10 22.28C148.48 21.29 148.15 19.56 149.15 17.20C150.45 14.10 149.48 12.92 145.42 12.65C142.30 12.44 141.37 12.63 138.75 14.07C133.33 17.04 131.04 19.21 129.05 23.28C127.38 26.69 127.14 27.80 127.51 30.44C127.96 33.65 128.09 33.75 131.87 33.68C135.89 33.61 136.34 33.86 136.45 36.27C136.55 38.31 136.00 39.78 134.81 40.69C133.53 41.67 129.89 41.82 128.42 40.95ZM75.82 31.63C75.51 31.41 75.09 30.66 74.88 29.95C74.37 28.22 73.90 27.57 72.87 27.14C72.00 26.78 72.00 26.78 72.00 24.68C72.00 22.82 72.06 22.53 72.58 22.04C73.21 21.45 73.99 21.34 74.42 21.77C74.81 22.16 75.85 21.43 76.55 20.29C77.61 18.55 79.51 16.75 80.28 16.75C81.20 16.75 81.44 17.24 81.72 19.71C81.93 21.60 82.99 24.16 83.77 24.63C83.89 24.71 84.00 25.10 84.00 25.48C84.00 26.10 83.87 26.22 82.90 26.49C81.42 26.91 80.50 27.91 80.14 29.53C79.79 31.09 79.12 31.68 77.50 31.89C76.68 31.99 76.22 31.92 75.82 31.63ZM161.01 31.26C160.73 30.98 160.45 30.45 160.37 30.07C159.88 27.66 159.77 27.49 158.42 26.86C157.71 26.53 156.98 26.25 156.81 26.25C156.22 26.25 156.49 24.67 157.25 23.62C158.55 21.85 158.79 21.23 158.93 19.28C159.09 17.02 159.31 16.50 160.11 16.50C160.76 16.50 162.97 18.73 163.67 20.09C164.85 22.40 166.28 23.40 166.60 22.12C166.81 21.31 167.72 21.29 168.46 22.08C168.92 22.57 169.00 22.95 169.00 24.59C169.00 26.53 169.00 26.53 168.06 26.89C166.49 27.51 166.39 27.61 165.88 29.18C165.15 31.39 164.74 31.75 162.96 31.75C161.84 31.75 161.39 31.64 161.01 31.26ZM118.50 17.18C117.24 16.54 117.03 15.30 117.51 11.17C118.38 3.51 122.70 4.20 123.53 12.12C123.87 15.35 123.63 16.54 122.50 17.12C121.62 17.58 119.36 17.61 118.50 17.18ZM53.65 11.74C53.45 10.28 53.57 10.00 54.35 10.00C55.34 10.00 56.00 12.50 55.10 12.85C54.09 13.24 53.82 13.03 53.65 11.74ZM27.12 12.10C24.63 11.47 23.92 11.02 20.12 7.60C18.89 6.49 17.56 5.38 17.17 5.13C16.65 4.79 16.49 4.51 16.55 4.03C16.62 3.40 16.70 3.37 18.34 3.30C20.06 3.23 20.06 3.23 21.59 4.80C22.44 5.67 23.63 6.98 24.25 7.71C25.25 8.91 25.50 9.07 26.55 9.18C28.85 9.44 30.30 7.95 30.50 5.14L30.62 3.38L32.52 3.30C35.23 3.20 35.62 3.55 35.62 6.06C35.62 8.34 35.11 9.14 32.51 10.89C30.75 12.07 28.78 12.51 27.12 12.10ZM208.50 11.02C205.68 9.33 205.09 8.65 204.87 6.90C204.50 3.99 205.18 3.20 207.95 3.30L209.88 3.38L209.89 5.15C209.90 7.16 210.28 7.97 211.58 8.76C213.33 9.83 215.05 9.27 217.00 7.01C220.31 3.16 219.99 3.40 222.10 3.29C224.00 3.20 224.00 3.20 224.00 3.92C224.00 4.51 223.67 4.92 222.22 6.13C221.24 6.95 219.45 8.49 218.23 9.55C215.85 11.63 215.15 11.94 212.38 12.16C210.62 12.30 210.62 12.30 208.50 11.02ZM68.31 4.72C67.68 4.54 67.50 4.35 67.50 3.87C67.50 3.25 67.50 3.25 70.12 3.25C72.73 3.25 72.75 3.25 72.75 3.85C72.75 4.78 70.22 5.27 68.31 4.72ZM168.94 4.69C167.92 4.48 167.75 4.36 167.75 3.85C167.75 3.26 167.77 3.25 170.38 3.25C172.99 3.25 173.00 3.25 173.00 3.86C173.00 4.86 171.36 5.20 168.94 4.69ZM119.06 4.58C118.89 4.52 118.75 4.19 118.75 3.85C118.75 3.29 118.84 3.25 120.12 3.25C121.41 3.25 121.50 3.29 121.50 3.85C121.50 4.65 120.19 5.04 119.06 4.58Z", "corner": "M3.50 101.51C3.06 100.45 3.34 99.06 4.38 97.10C5.69 94.63 5.54 92.80 3.90 91.27C3.30 90.71 3.25 90.51 3.25 88.51C3.25 86.05 3.42 85.75 4.81 85.75C5.62 85.75 6.00 85.97 7.36 87.19C9.35 88.98 10.25 90.65 10.25 92.59C10.25 95.82 6.67 102.04 4.72 102.20C3.92 102.27 3.79 102.19 3.50 101.51ZM7.88 77.46C7.60 77.31 7.15 76.99 6.88 76.75C6.60 76.51 6.09 76.25 5.75 76.16C4.03 75.74 2.76 73.18 3.83 72.29C4.50 71.73 5.82 72.03 6.18 72.81C6.36 73.19 6.64 73.81 6.82 74.19C7.08 74.75 7.50 74.99 9.07 75.48C10.61 75.97 11.00 76.19 11.00 76.58C11.00 77.59 9.09 78.13 7.88 77.46ZM11.75 76.39C11.75 75.66 12.91 74.75 13.85 74.75C14.40 74.75 14.50 74.86 14.50 75.46C14.50 76.41 13.79 77.00 12.67 77.00C11.86 77.00 11.75 76.93 11.75 76.39ZM15.50 69.24C15.50 68.25 14.77 67.00 13.89 66.47C13.00 65.95 13.00 65.95 13.00 63.96C13.00 61.53 13.24 61.00 14.32 61.00C15.56 61.01 16.79 63.45 16.71 65.75C16.67 66.64 16.74 67.91 16.86 68.56C17.07 69.75 17.07 69.75 16.28 69.75C15.66 69.75 15.50 69.64 15.50 69.24ZM16.38 58.96C16.10 58.83 15.57 58.27 15.19 57.73C14.79 57.16 14.02 56.51 13.38 56.20C12.28 55.66 12.25 55.62 12.25 54.46C12.25 53.27 12.25 53.27 13.31 52.98C14.53 52.65 18.84 52.81 20.31 53.25C21.53 53.61 22.09 54.79 21.94 56.70C21.81 58.35 21.70 58.45 19.60 58.89C17.62 59.30 17.07 59.32 16.38 58.96ZM8.01 56.55C7.27 55.81 7.07 55.01 7.40 54.15C7.64 53.53 8.59 53.68 9.62 54.50C10.14 54.91 10.78 55.25 11.03 55.25C11.36 55.25 11.50 55.43 11.50 55.84C11.50 57.27 9.20 57.74 8.01 56.55ZM20.59 51.44C19.36 50.04 19.20 48.62 20.19 47.70C22.24 45.79 24.29 46.12 25.11 48.50C25.66 50.12 25.60 50.62 24.73 51.35C23.67 52.25 21.35 52.29 20.59 51.44ZM4.34 49.71C3.35 49.23 3.25 48.51 3.25 42.06L3.25 35.89L4.69 34.53C7.90 31.50 10.26 30.17 13.21 29.76C14.21 29.61 15.35 29.33 15.75 29.12C16.77 28.60 18.17 28.66 19.16 29.27C19.97 29.77 20.04 29.78 21.27 29.37C21.96 29.14 22.78 29.01 23.08 29.08C24.96 29.55 27.97 30.86 29.49 31.87C33.02 34.21 35.24 38.93 33.86 41.16C32.07 44.04 30.33 44.42 28.00 42.42C26.59 41.22 26.42 40.71 26.62 38.35C26.80 36.20 26.55 34.81 25.88 34.26C24.94 33.48 20.98 32.75 17.67 32.75C13.95 32.75 12.86 32.98 11.28 34.06C9.82 35.07 6.98 37.65 6.44 38.47C5.39 40.05 6.18 42.28 8.21 43.48C9.46 44.22 10.50 45.77 10.50 46.90C10.50 49.03 6.62 50.81 4.34 49.71ZM13.38 48.40C12.23 47.25 11.99 44.84 12.89 43.55C13.49 42.70 15.37 42.77 16.46 43.69C18.03 45.00 17.70 47.88 15.89 48.63C14.66 49.15 14.07 49.09 13.38 48.40ZM37.50 34.07C37.29 33.99 36.21 33.33 35.09 32.60C32.66 31.01 31.13 28.94 29.95 25.67C28.91 22.78 28.90 22.68 29.37 21.27C29.78 20.04 29.77 19.97 29.27 19.16C28.66 18.17 28.60 16.77 29.12 15.75C29.33 15.35 29.61 14.21 29.76 13.21C30.17 10.26 31.50 7.90 34.53 4.69L35.89 3.25L42.06 3.25C48.60 3.25 49.24 3.35 49.72 4.41C50.78 6.74 49.03 10.50 46.90 10.50C45.77 10.50 44.22 9.46 43.48 8.21C42.28 6.18 40.05 5.39 38.47 6.44C37.65 6.98 35.07 9.82 34.06 11.28C32.98 12.86 32.75 13.95 32.75 17.67C32.75 20.98 33.48 24.94 34.26 25.88C34.81 26.55 36.20 26.80 38.35 26.62C40.71 26.42 41.22 26.59 42.42 28.00C44.41 30.32 44.04 32.07 41.20 33.83C40.53 34.24 38.34 34.38 37.50 34.07ZM48.38 25.09C46.13 24.28 45.84 22.19 47.70 20.19C48.62 19.20 50.04 19.36 51.44 20.59C52.29 21.35 52.25 23.67 51.35 24.73C50.63 25.59 50.00 25.67 48.38 25.09ZM54.33 21.62C53.75 21.36 53.45 21.00 53.25 20.32C52.81 18.84 52.65 14.53 52.98 13.31C53.27 12.25 53.27 12.25 54.46 12.25C55.62 12.25 55.66 12.28 56.20 13.38C56.51 14.02 57.16 14.79 57.73 15.19C59.18 16.19 59.39 16.86 58.98 19.16C58.79 20.20 58.51 21.23 58.35 21.45C57.96 21.99 55.38 22.10 54.33 21.62ZM13.19 16.74C12.40 16.25 12.00 15.83 12.00 15.49C12.00 14.87 12.70 14.09 13.37 13.96C13.65 13.91 13.91 13.65 13.96 13.37C14.09 12.70 14.87 12.00 15.49 12.00C15.83 12.00 16.25 12.40 16.74 13.19C18.71 16.32 16.32 18.71 13.19 16.74ZM44.59 17.27C42.99 16.58 42.39 13.66 43.68 12.82C45.11 11.88 48.18 12.52 48.80 13.89C49.18 14.73 48.67 16.38 47.86 16.91C47.12 17.39 45.34 17.59 44.59 17.27ZM67.62 16.73C67.21 16.60 66.27 16.57 65.53 16.65C63.58 16.89 61.01 15.56 61.00 14.32C61.00 13.24 61.53 13.00 63.96 13.00C65.95 13.00 65.95 13.00 66.47 13.89C67.00 14.77 68.25 15.50 69.24 15.50C69.64 15.50 69.75 15.66 69.75 16.25C69.75 17.08 69.18 17.21 67.62 16.73ZM9.61 14.13C9.39 13.80 9.14 13.06 9.07 12.51C8.94 11.55 9.01 11.42 10.21 10.21C11.42 9.01 11.55 8.94 12.51 9.07C14.47 9.33 15.53 10.81 14.25 11.50C13.97 11.65 13.75 11.97 13.75 12.22C13.75 12.77 12.74 13.75 12.18 13.75C11.95 13.75 11.65 13.97 11.50 14.25C11.12 14.96 10.11 14.89 9.61 14.13ZM74.75 13.85C74.75 12.91 75.66 11.75 76.39 11.75C77.18 11.75 77.28 13.42 76.54 14.09C75.79 14.77 74.75 14.63 74.75 13.85ZM55.25 11.03C55.25 10.78 54.91 10.14 54.50 9.62C53.68 8.59 53.53 7.64 54.15 7.40C55.70 6.80 57.40 8.13 57.18 9.77C57.01 10.99 56.62 11.50 55.84 11.50C55.43 11.50 55.25 11.36 55.25 11.03ZM75.48 9.07C74.85 7.05 74.93 7.14 72.75 6.14C72.30 5.94 72.10 5.63 72.05 5.04C71.81 2.56 75.54 3.21 76.16 5.75C76.25 6.09 76.51 6.60 76.75 6.88C78.15 8.48 78.05 11.00 76.58 11.00C76.19 11.00 75.97 10.61 75.48 9.07ZM89.88 9.60C87.99 8.63 85.75 6.04 85.75 4.81C85.75 3.42 86.05 3.25 88.51 3.25C90.51 3.25 90.71 3.30 91.27 3.90C92.80 5.54 94.63 5.69 97.10 4.38C100.09 2.79 102.35 2.94 102.20 4.72C102.13 5.52 101.90 5.78 100.08 7.15C96.23 10.05 92.52 10.94 89.88 9.60ZM3.37 9.44C3.29 9.13 3.26 7.64 3.30 6.12L3.38 3.38L6.12 3.30C9.76 3.21 10.00 3.27 10.00 4.40C10.00 5.70 9.39 6.79 7.87 8.23C5.90 10.09 3.68 10.69 3.37 9.44Z", "inner": "M4.26 101.77C3.87 101.03 3.93 100.61 4.75 98.75C5.88 96.18 5.72 94.21 4.28 92.90C3.22 91.94 3.37 89.86 4.60 88.47C6.42 86.40 8.59 86.92 10.26 89.85C10.92 90.99 11.00 91.35 11.00 93.32C11.00 96.03 10.72 96.75 8.83 98.82C8.03 99.70 7.06 100.83 6.68 101.34C5.87 102.39 4.71 102.60 4.26 101.77ZM3.16 64.31C2.72 61.67 3.09 59.75 4.03 59.75C5.85 59.75 6.57 62.11 5.36 64.17C4.49 65.67 3.40 65.74 3.16 64.31ZM18.51 60.38C17.57 60.15 16.96 59.82 16.55 59.34C16.23 58.94 15.35 57.93 14.61 57.08C12.95 55.19 12.81 54.26 14.00 52.91C14.88 51.92 14.94 51.19 14.25 50.06C13.58 48.96 13.61 48.77 14.63 47.03C15.58 45.40 16.26 45.06 17.88 45.36C18.86 45.54 19.41 46.23 20.24 48.31C20.84 49.84 21.01 49.94 22.00 49.38C23.24 48.66 26.02 49.38 26.38 50.50C26.83 51.94 26.18 53.04 24.29 53.99C23.21 54.53 23.21 54.53 23.38 56.85C23.54 59.05 23.52 59.19 22.96 59.81C22.22 60.64 20.45 60.86 18.51 60.38ZM21.15 54.14C21.33 53.69 20.79 51.06 20.49 50.87C20.27 50.73 16.61 52.62 16.38 52.99C16.21 53.27 17.09 54.00 17.91 54.24C19.12 54.60 21.00 54.55 21.15 54.14ZM6.58 50.63C4.26 49.45 3.36 47.13 3.57 42.89C3.77 38.99 4.87 36.72 7.42 34.97C8.08 34.52 8.84 33.88 9.10 33.54C9.37 33.21 9.99 32.77 10.48 32.57C10.97 32.36 11.67 31.99 12.02 31.73C13.30 30.82 17.61 29.97 20.12 30.14C24.71 30.44 27.37 30.94 28.77 31.76C32.14 33.75 35.44 37.63 35.18 39.31C35.06 40.09 34.10 42.66 33.42 44.00C32.91 45.03 31.61 44.98 30.33 43.88C28.94 42.70 28.64 41.71 28.85 39.01C29.00 36.97 28.98 36.82 28.44 36.34C26.47 34.57 23.65 33.90 19.26 34.15C16.46 34.31 16.30 34.35 13.88 35.53C11.29 36.79 8.88 38.96 8.26 40.61C7.77 41.89 8.77 43.44 11.13 45.10C11.81 45.57 13.01 47.89 12.99 48.69C12.99 48.93 12.62 49.55 12.17 50.07C11.02 51.41 8.59 51.65 6.58 50.63ZM36.75 33.90C35.02 32.75 32.93 30.33 31.91 28.31C30.61 25.72 30.09 17.83 31.03 14.97C31.62 13.18 33.30 9.94 34.13 9.00C34.43 8.66 35.08 7.78 35.56 7.05C37.28 4.46 39.19 3.51 43.09 3.31C47.67 3.08 50.61 4.36 51.28 6.86C52.69 12.11 47.70 14.32 44.45 9.89C42.91 7.78 41.18 7.41 39.56 8.83C39.05 9.28 38.30 9.90 37.90 10.20C36.70 11.12 34.78 15.25 34.46 17.62C34.07 20.44 34.31 23.22 35.15 25.75C36.11 28.65 36.56 29.06 38.43 28.82C42.19 28.32 43.88 28.82 44.88 30.75C45.79 32.51 45.34 33.08 42.12 34.21C39.19 35.24 38.72 35.21 36.75 33.90ZM16.69 27.96C16.18 27.77 16.00 27.54 16.00 27.07C16.00 26.44 16.03 26.43 17.35 26.59C19.20 26.81 19.50 26.96 19.50 27.65C19.50 28.19 19.40 28.25 18.44 28.23C17.85 28.22 17.07 28.10 16.69 27.96ZM50.11 25.96C48.85 24.52 48.73 23.37 49.69 21.84C50.38 20.73 50.38 20.73 52.50 20.80L54.62 20.88L54.58 19.62C54.56 18.94 54.51 17.31 54.46 16.00C54.38 13.62 54.38 13.62 55.25 13.55C56.03 13.49 56.39 13.70 58.37 15.37C60.93 17.52 61.08 17.78 60.94 19.97C60.79 22.53 59.31 23.31 56.36 22.38C55.91 22.24 55.73 22.45 55.04 23.96C54.04 26.12 53.80 26.32 52.04 26.45C50.80 26.54 50.56 26.48 50.11 25.96ZM16.25 20.06C15.31 19.59 12.18 15.90 11.60 14.57C10.81 12.76 11.57 11.25 13.28 11.25C14.46 11.25 14.88 11.45 16.88 12.97C21.10 16.17 21.67 17.63 19.49 19.60C18.37 20.62 17.59 20.73 16.25 20.06ZM48.31 19.88C47.87 19.68 47.04 19.15 46.48 18.70C45.53 17.94 45.46 17.80 45.58 16.93C45.76 15.55 46.35 14.82 47.89 14.06C49.14 13.45 49.32 13.42 50.07 13.73C50.51 13.92 51.30 14.12 51.81 14.18C52.75 14.30 52.75 14.30 52.75 15.67C52.75 17.19 52.56 17.65 51.31 19.19C50.35 20.36 49.74 20.50 48.31 19.88ZM26.91 18.38C26.83 18.17 26.69 17.44 26.60 16.75C26.44 15.53 26.45 15.50 27.08 15.50C27.90 15.50 28.25 16.13 28.25 17.61C28.25 18.65 28.20 18.75 27.65 18.75C27.32 18.75 26.99 18.58 26.91 18.38ZM5.46 12.48C3.93 11.89 3.19 6.96 4.39 5.35C5.66 3.64 7.79 3.09 10.66 3.74C12.30 4.10 12.75 4.67 12.74 6.37C12.72 9.97 8.39 13.61 5.46 12.48ZM90.88 10.27C87.83 8.85 86.28 6.01 88.02 5.05C88.45 4.82 89.21 4.30 89.71 3.91C90.88 3.00 92.00 3.11 93.64 4.29C95.18 5.40 96.86 5.44 99.33 4.42C100.27 4.04 101.33 3.75 101.68 3.80C103.12 3.97 103.07 5.50 101.59 6.50C101.08 6.84 99.94 7.78 99.05 8.59C98.16 9.40 97.06 10.21 96.60 10.40C95.36 10.92 92.10 10.85 90.88 10.27ZM61.05 5.08C60.39 4.76 60.24 4.55 60.30 4.02C60.40 3.17 61.57 2.87 63.83 3.11C65.38 3.28 65.50 3.33 65.50 3.89C65.50 5.16 62.73 5.91 61.05 5.08Z"};
+const W1=(d,w,c)=>`<path d="${d}" fill="none" stroke="${c||IV}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+const F=(d,c)=>`<path d="${d}" fill="${c}"/>`;
+const LIGHT=k=>`<path d="${LT[k]}" fill="${IV}" stroke="${IVE}" stroke-width=".7" stroke-linejoin="round"/>`;
+const HEART='M0 9.5 C-5.5 5.5 -11 1.5 -11 -3 C-11 -7.5 -6.5 -9.5 -2.5 -7.2 C-1.2 -6.4 -.4 -5.4 0 -4.6 C.4 -5.4 1.2 -6.4 2.5 -7.2 C6.5 -9.5 11 -7.5 11 -3 C11 1.5 5.5 5.5 0 9.5Z';
+const heart=(x,y,r,s)=>`<g transform="translate(${x},${y}) rotate(${r}) scale(${s})">${F(HEART,NAVY)}${W1(HEART,2.6/s,IVE)}${W1(HEART,1.8/s)}</g>`;
+function halfSideDark(){return F('M50 3 C55 11 63 16 74 17 C71 10 64 5 57 3Z',NAVY)+F('M92 12 C100 10 108 14 110 22 C111 29 106 33 100 32 C94 30 90 23 92 12Z',NAVY)+F('M117 4 C110 2 103 5 100 11 C107 12 113 10 117 4Z',NAVY);}
+const ORN_SIDE=`<g>${halfSideDark()}<g transform="translate(240,0) scale(-1,1)">${halfSideDark()}</g>
+ ${F('M120 40 C124 44 124 52 120 57 C116 52 116 44 120 40Z',NAVY)}${W1('M120 18 L120 60',1.4)}
+ ${LIGHT('side')}<circle cx="120" cy="10" r="1.5" fill="${RED}"/>
+ ${heart(120,68,0,1)}${W1('M120 77.5 L120 96',1.8)}</g>`;
+function halfCornerDark(){return F('M36 8 C44 4 54 7 57 15 C59 22 54 27 47 26 C40 25 35 18 36 8Z',NAVY)+F('M62 3 C67 9 74 13 84 13 C81 7 75 3 69 2Z',NAVY);}
+const ORN_CORNER=`<g>${halfCornerDark()}<g transform="matrix(0,1,1,0,0,0)">${halfCornerDark()}</g>${LIGHT('corner')}${heart(49,49,-45,1)}</g>`;
+const ORN_INNER=`<g>${halfCornerDark()}<g transform="matrix(0,1,1,0,0,0)">${halfCornerDark()}</g>${LIGHT('inner')}${heart(47,47,-45,.9)}</g>`;
+
+const TS=IVE;
+function tone(hex){const v=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));const l=(v[0]+v[1]+v[2])/3;
+ const t=Math.max(0,Math.min(1,(l-66)/36)),A=[56,39,28],B=[120,86,60];return 'rgb('+A.map((a,i)=>Math.round(a+(B[i]-a)*t)).join(',')+')';}
+function outerRect(c){const[x,y]=xy(c);const top=Math.abs(y-OC)<1,bot=Math.abs(y-(BH-OC))<1,lef=Math.abs(x-OC)<1,rig=Math.abs(x-(BW-OC))<1;
+ if((top||bot)&&(lef||rig))return[lef?OST:BW-IX0,top?OST:BH-IY0,IX0-OST,IY0-OST];
+ if(top||bot)return[x-CWX/2,top?OST:BH-OFB,CWX,OFB-OST];return[lef?OST:BW-OFB,y-CWY/2,OFB-OST,CWY];}
+function boardSVG(){const P=1/PXK;let s='';
+ // 羽目板（写真の色）
+ for(let c=0;c<NC;c++){let x,y,w,h;if(isO(c)){[x,y,w,h]=outerRect(c);}else{const[cx,cy]=xy(c);x=cx-CWX/2;y=cy-CWY/2;w=CWX;h=CWY;}
+  const t=tone(PANEL_TONES[c]);s+=`<rect x="${(x*P).toFixed(1)}" y="${(y*P).toFixed(1)}" width="${(w*P).toFixed(1)}" height="${(h*P).toFixed(1)}" fill="${t}"/>`;
+  s+=`<rect x="${(x*P).toFixed(1)}" y="${(y*P).toFixed(1)}" width="${(w*P).toFixed(1)}" height="${(h*P).toFixed(1)}" fill="url(#sheen)" opacity=".5"/>`;}
+ // 木画帯（外縁と内枠）：象牙の細線2本の間に矢羽根の文様
+ const band=(x,y,w,h,dir)=>{const hor=w>h;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#fl${dir})"/>`+
+  (hor?`<rect x="${x}" y="${y}" width="${w}" height="2.6" fill="${IV}"/><rect x="${x}" y="${y+h-2.6}" width="${w}" height="2.6" fill="${IV}"/>`
+      :`<rect x="${x}" y="${y}" width="2.6" height="${h}" fill="${IV}"/><rect x="${x+w-2.6}" y="${y}" width="2.6" height="${h}" fill="${IV}"/>`);};
+ // 矢羽根はどの辺でも反時計回り（上辺は左へ、左辺は下へ、下辺は右へ、右辺は上へ）
+ s+=band(0,0,1500,19,'L')+band(0,981,1500,19,'R')+band(0,19,19,962,'D')+band(1481,19,19,962,'U');
+ s+=band(119,119,1262,20,'L')+band(119,861,1262,20,'R')+band(119,139,19,722,'D')+band(1363,139,19,722,'U');
+ // 象牙の界線（内側の5×3、外周の区切り）
+ const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${IV}" stroke-width="${w}"/>`;
+ for(const x of[383,627,873,1118])s+=L(x,139,x,861,3.4)+L(x,19,x,119,3)+L(x,881,x,981,3);
+ for(const y of[380,620])s+=L(139,y,1363,y,3.4)+L(19,y,119,y,3)+L(1381,y,1481,y,3);
+ s+=L(139,19,139,119,3)+L(1362,19,1362,119,3)+L(139,881,139,981,3)+L(1362,881,1362,981,3);
+ s+=L(19,139,119,139,3)+L(1381,139,1481,139,3)+L(19,861,119,861,3)+L(1381,861,1481,861,3);
+ // 四隅の斜線：角の蕾から内枠の角へ
+ s+=L(82,82,119,119,3)+L(1418,82,1381,119,3)+L(82,918,119,881,3)+L(1418,918,1381,881,3);
+ // 木画の飾り：外周の入口（四隅・上下の2列4列・左右の中段）と内側の四隅
+ const side=(m)=>`<g transform="${m}">${ORN_SIDE}</g>`;
+ for(const cx of[505,995]){s+=side(`translate(${cx-120},21)`)+side(`translate(${cx+120},979) rotate(180)`);}
+ s+=side('matrix(0,-1,1,0,21,620)')+side('matrix(0,1,-1,0,1479,380)');
+ const cor=(m,o)=>`<g transform="${m}">${o}</g>`;
+ s+=cor('matrix(1,0,0,1,20,21)',ORN_CORNER)+cor('matrix(-1,0,0,1,1480,21)',ORN_CORNER)+cor('matrix(1,0,0,-1,20,979)',ORN_CORNER)+cor('matrix(-1,0,0,-1,1480,979)',ORN_CORNER);
+ s+=cor('matrix(1,0,0,1,140,141)',ORN_INNER)+cor('matrix(-1,0,0,1,1361,142)',ORN_INNER)+cor('matrix(1,0,0,-1,141,858)',ORN_INNER)+cor('matrix(-1,0,0,-1,1361,858)',ORN_INNER);
+ const defs=`<defs><linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".10"/><stop offset=".55" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".18"/></linearGradient>
+ <pattern id="flR" width="44" height="20" patternUnits="userSpaceOnUse"><rect width="44" height="20" fill="#7c5e3f"/><path d="M0 4.5 L17 4.5 L24 10 L17 15.5 L0 15.5 L6 10Z" fill="${NAVY}"/><path d="M3 7.5 L14 7.5 L18 10 L14 12.5 L3 12.5 L6 10Z" fill="#5a4a5e"/><path d="M20 5 L33 5 L39 10 L33 15 L20 15 L25 10Z" fill="${IV}" stroke="${TS}" stroke-width="1"/><path d="M27 8 L32 8 L34 10 L32 12 L27 12 L29 10Z" fill="${GRN}"/><path d="M38 6 L44 6 L44 14 L38 14 L41 10Z" fill="${RED}" opacity=".35"/></pattern>
+ <pattern id="flL" width="44" height="20" patternUnits="userSpaceOnUse"><g transform="translate(44,0) scale(-1,1)"><rect width="44" height="20" fill="#7c5e3f"/><path d="M0 4.5 L17 4.5 L24 10 L17 15.5 L0 15.5 L6 10Z" fill="${NAVY}"/><path d="M3 7.5 L14 7.5 L18 10 L14 12.5 L3 12.5 L6 10Z" fill="#5a4a5e"/><path d="M20 5 L33 5 L39 10 L33 15 L20 15 L25 10Z" fill="${IV}" stroke="${TS}" stroke-width="1"/><path d="M27 8 L32 8 L34 10 L32 12 L27 12 L29 10Z" fill="${GRN}"/><path d="M38 6 L44 6 L44 14 L38 14 L41 10Z" fill="${RED}" opacity=".35"/></g></pattern>
+ <pattern id="flD" width="20" height="44" patternUnits="userSpaceOnUse"><rect width="20" height="44" fill="#7c5e3f"/><path d="M4.5 0 L4.5 17 L10 24 L15.5 17 L15.5 0 L10 6Z" fill="${NAVY}"/><path d="M7.5 3 L7.5 14 L10 18 L12.5 14 L12.5 3 L10 6Z" fill="#5a4a5e"/><path d="M5 20 L5 33 L10 39 L15 33 L15 20 L10 25Z" fill="${IV}" stroke="${TS}" stroke-width="1"/><path d="M8 27 L8 32 L10 34 L12 32 L12 27 L10 29Z" fill="${GRN}"/><path d="M6 38 L6 44 L14 44 L14 38 L10 41Z" fill="${RED}" opacity=".35"/></pattern>
+ <pattern id="flU" width="20" height="44" patternUnits="userSpaceOnUse"><g transform="translate(0,44) scale(1,-1)"><rect width="20" height="44" fill="#7c5e3f"/><path d="M4.5 0 L4.5 17 L10 24 L15.5 17 L15.5 0 L10 6Z" fill="${NAVY}"/><path d="M7.5 3 L7.5 14 L10 18 L12.5 14 L12.5 3 L10 6Z" fill="#5a4a5e"/><path d="M5 20 L5 33 L10 39 L15 33 L15 20 L10 25Z" fill="${IV}" stroke="${TS}" stroke-width="1"/><path d="M8 27 L8 32 L10 34 L12 32 L12 27 L10 29Z" fill="${GRN}"/><path d="M6 38 L6 44 L14 44 L14 38 L10 41Z" fill="${RED}" opacity=".35"/></g></pattern>
+ </defs>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${defs}<rect width="1500" height="1000" fill="#2a1810"/>${s}</svg>`;}
+
+// ---- サイバーパンクの盤：寸法・区画・飾りの位置は実物と同じ。色と光だけを置き換える ----
+function neonize(str){return str.replaceAll(IV,'#3ff0ff').replaceAll(IVE,'#b8fbff').replaceAll(NAVY,'#3a0d4d').replaceAll(GRN,'#7dff9a').replaceAll(RED,'#ff3d7f');}
+function boardSVGCyber(){const P=1/PXK;let s='';
+ for(let c=0;c<NC;c++){let x,y,w,h;if(isO(c)){[x,y,w,h]=outerRect(c);}else{const[cx,cy]=xy(c);x=cx-CWX/2;y=cy-CWY/2;w=CWX;h=CWY;}
+  const f=isO(c)?'#070a17':'#0a0f22';s+=`<rect x="${(x*P).toFixed(1)}" y="${(y*P).toFixed(1)}" width="${(w*P).toFixed(1)}" height="${(h*P).toFixed(1)}" fill="${f}"/>`;
+  s+=`<rect x="${(x*P).toFixed(1)}" y="${(y*P).toFixed(1)}" width="${(w*P).toFixed(1)}" height="${(h*P).toFixed(1)}" fill="url(#scan)"/>`;}
+ // 回路の細線（各区画の角に）
+ for(let c=20;c<NC;c++){const[cx,cy]=xy(c);const x=cx*P,y=cy*P,hw=CWX*P/2-14,hh=CWY*P/2-14;
+  s+=`<path d="M${x-hw} ${y-hh+26} L${x-hw} ${y-hh} L${x-hw+26} ${y-hh} M${x+hw-26} ${y+hh} L${x+hw} ${y+hh} L${x+hw} ${y+hh-26}" fill="none" stroke="#22e6ff" stroke-width="1.5" opacity=".35"/>`;}
+ const band=(x,y,w,h,dir)=>{const hor=w>h;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#nf${dir})"/>`+
+  (hor?`<rect x="${x}" y="${y}" width="${w}" height="2" fill="#ff2bd6"/><rect x="${x}" y="${y+h-2}" width="${w}" height="2" fill="#ff2bd6"/>`
+      :`<rect x="${x}" y="${y}" width="2" height="${h}" fill="#ff2bd6"/><rect x="${x+w-2}" y="${y}" width="2" height="${h}" fill="#ff2bd6"/>`);};
+ let glow='';
+ glow+=band(0,0,1500,19,'L')+band(0,981,1500,19,'R')+band(0,19,19,962,'D')+band(1481,19,19,962,'U');
+ glow+=band(119,119,1262,20,'L')+band(119,861,1262,20,'R')+band(119,139,19,722,'D')+band(1363,139,19,722,'U');
+ const L=(x1,y1,x2,y2,w,c)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}"/>`;
+ for(const x of[383,627,873,1118])glow+=L(x,139,x,861,3,'#22e6ff')+L(x,19,x,119,2.4,'#ff2bd6')+L(x,881,x,981,2.4,'#ff2bd6');
+ for(const y of[380,620])glow+=L(139,y,1363,y,3,'#22e6ff')+L(19,y,119,y,2.4,'#ff2bd6')+L(1381,y,1481,y,2.4,'#ff2bd6');
+ glow+=L(139,19,139,119,2.4,'#ff2bd6')+L(1362,19,1362,119,2.4,'#ff2bd6')+L(139,881,139,981,2.4,'#ff2bd6')+L(1362,881,1362,981,2.4,'#ff2bd6');
+ glow+=L(19,139,119,139,2.4,'#ff2bd6')+L(1381,139,1481,139,2.4,'#ff2bd6')+L(19,861,119,861,2.4,'#ff2bd6')+L(1381,861,1481,861,2.4,'#ff2bd6');
+ glow+=L(82,82,119,119,2.4,'#22e6ff')+L(1418,82,1381,119,2.4,'#22e6ff')+L(82,918,119,881,2.4,'#22e6ff')+L(1418,918,1381,881,2.4,'#22e6ff');
+ const OS=neonize(ORN_SIDE),OC_=neonize(ORN_CORNER),OI=neonize(ORN_INNER);
+ const side=m=>`<g transform="${m}">${OS}</g>`,cor=(m,o)=>`<g transform="${m}">${o}</g>`;
+ for(const cx of[505,995]){glow+=side(`translate(${cx-120},21)`)+side(`translate(${cx+120},979) rotate(180)`);}
+ glow+=side('matrix(0,-1,1,0,21,620)')+side('matrix(0,1,-1,0,1479,380)');
+ glow+=cor('matrix(1,0,0,1,20,21)',OC_)+cor('matrix(-1,0,0,1,1480,21)',OC_)+cor('matrix(1,0,0,-1,20,979)',OC_)+cor('matrix(-1,0,0,-1,1480,979)',OC_);
+ glow+=cor('matrix(1,0,0,1,140,141)',OI)+cor('matrix(-1,0,0,1,1361,142)',OI)+cor('matrix(1,0,0,-1,141,858)',OI)+cor('matrix(-1,0,0,-1,1361,858)',OI);
+ const nf=(id,w,h,body)=>`<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="#080a16"/>${body}</pattern>`;
+ const chevH='<path d="M0 5 L14 5 L20 10 L14 15 L0 15 L6 10Z" fill="#22e6ff" opacity=".9"/><path d="M22 6 L32 6 L37 10 L32 14 L22 14 L26 10Z" fill="#ff2bd6"/>';
+ const chevV='<path d="M5 0 L5 14 L10 20 L15 14 L15 0 L10 6Z" fill="#22e6ff" opacity=".9"/><path d="M6 22 L6 32 L10 37 L14 32 L14 22 L10 26Z" fill="#ff2bd6"/>';
+ const defs=`<defs><pattern id="scan" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="1.2" fill="#22e6ff" opacity=".05"/></pattern>
+ ${nf('nfR',40,20,chevH)}${nf('nfL',40,20,`<g transform="translate(40,0) scale(-1,1)">${chevH}</g>`)}${nf('nfD',20,40,chevV)}${nf('nfU',20,40,`<g transform="translate(0,40) scale(1,-1)">${chevV}</g>`)}
+ <filter id="neon" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur in="SourceGraphic" stdDeviation="5" result="b1"/><feGaussianBlur in="SourceGraphic" stdDeviation="1.6" result="b2"/><feMerge><feMergeNode in="b1"/><feMergeNode in="b2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <radialGradient id="vg" cx=".5" cy=".5" r=".7"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${defs}<rect width="1500" height="1000" fill="#03040a"/>${s}<rect width="1500" height="1000" fill="url(#vg)"/><g filter="url(#neon)">${glow}</g></svg>`;}
+
+// ---- シンプル・モダンの盤：寸法・区画・飾りの位置は実物と同じ。平らな面と細い線だけで描く ----
+function monoize(str){return str.replaceAll(IVE,'#b8a07c').replaceAll(IV,'#b8a07c').replaceAll(NAVY,'#e3d9c9').replaceAll(GRN,'#b8a07c').replaceAll(RED,'#b8a07c');}
+function boardSVGModern(){const P=1/PXK;let s='';
+ for(let c=0;c<NC;c++){let x,y,w,h;if(isO(c)){[x,y,w,h]=outerRect(c);}else{const[cx,cy]=xy(c);x=cx-CWX/2;y=cy-CWY/2;w=CWX;h=CWY;}
+  s+=`<rect x="${(x*P).toFixed(1)}" y="${(y*P).toFixed(1)}" width="${(w*P).toFixed(1)}" height="${(h*P).toFixed(1)}" fill="${isO(c)?'#ece6db':'#f7f4ee'}"/>`;}
+ const band=(x,y,w,h,dir)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="url(#mf${dir})"/>`;
+ s+=band(0,0,1500,19,'L')+band(0,981,1500,19,'R')+band(0,19,19,962,'D')+band(1481,19,19,962,'U');
+ s+=band(119,119,1262,20,'L')+band(119,861,1262,20,'R')+band(119,139,19,722,'D')+band(1363,139,19,722,'U');
+ const L=(x1,y1,x2,y2,w)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#d3c8b6" stroke-width="${w}"/>`;
+ for(const x of[383,627,873,1118])s+=L(x,139,x,861,3)+L(x,19,x,119,2.4)+L(x,881,x,981,2.4);
+ for(const y of[380,620])s+=L(139,y,1363,y,3)+L(19,y,119,y,2.4)+L(1381,y,1481,y,2.4);
+ s+=L(139,19,139,119,2.4)+L(1362,19,1362,119,2.4)+L(139,881,139,981,2.4)+L(1362,881,1362,981,2.4);
+ s+=L(19,139,119,139,2.4)+L(1381,139,1481,139,2.4)+L(19,861,119,861,2.4)+L(1381,861,1481,861,2.4);
+ s+=L(82,82,119,119,2.4)+L(1418,82,1381,119,2.4)+L(82,918,119,881,2.4)+L(1418,918,1381,881,2.4);
+ // 飾りは位置と向きだけを残した幾何学の印：入口＝輪と内側へ伸びる線、角＝斜線上の輪、内側の角＝小さな輪
+ const MC='#b8a07c';
+ const OS=`<circle cx="120" cy="48" r="14" fill="none" stroke="${MC}" stroke-width="3.6"/><circle cx="120" cy="48" r="4.5" fill="${MC}"/><line x1="120" y1="62" x2="120" y2="96" stroke="${MC}" stroke-width="2.4"/>`;
+ const OC_=`<circle cx="48" cy="48" r="14" fill="none" stroke="${MC}" stroke-width="3.6"/><circle cx="48" cy="48" r="4.5" fill="${MC}"/><line x1="58" y1="58" x2="63" y2="63" stroke="${MC}" stroke-width="2.4"/>`;
+ const OI=`<circle cx="32" cy="32" r="10" fill="none" stroke="${MC}" stroke-width="3.2"/>`;
+ const side=m=>`<g transform="${m}">${OS}</g>`,cor=(m,o)=>`<g transform="${m}">${o}</g>`;
+ for(const cx of[505,995]){s+=side(`translate(${cx-120},21)`)+side(`translate(${cx+120},979) rotate(180)`);}
+ s+=side('matrix(0,-1,1,0,21,620)')+side('matrix(0,1,-1,0,1479,380)');
+ s+=cor('matrix(1,0,0,1,20,21)',OC_)+cor('matrix(-1,0,0,1,1480,21)',OC_)+cor('matrix(1,0,0,-1,20,979)',OC_)+cor('matrix(-1,0,0,-1,1480,979)',OC_);
+ s+=cor('matrix(1,0,0,1,140,141)',OI)+cor('matrix(-1,0,0,1,1361,142)',OI)+cor('matrix(1,0,0,-1,141,858)',OI)+cor('matrix(-1,0,0,-1,1361,858)',OI);
+ const mf=(id,w,h,body)=>`<pattern id="${id}" width="${w}" height="${h}" patternUnits="userSpaceOnUse"><rect width="${w}" height="${h}" fill="#e1d8ca"/>${body}</pattern>`;
+ const cH='<path d="M56 6.5 L62 10 L56 13.5" fill="none" stroke="#b8a07c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+ const cV='<path d="M6.5 56 L10 62 L13.5 56" fill="none" stroke="#b8a07c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
+ const defs=`<defs>${mf('mfR',120,20,cH)}${mf('mfL',120,20,`<g transform="translate(120,0) scale(-1,1)">${cH}</g>`)}${mf('mfD',20,120,cV)}${mf('mfU',20,120,`<g transform="translate(0,120) scale(1,-1)">${cV}</g>`)}</defs>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${defs}<rect width="1500" height="1000" fill="#e9e2d6"/>${s}</svg>`;}
+// ミニマル：線と面だけ。入＝外周の入口マス内の黒い三角、出＝内周の四隅マス内の白抜き三角
+function boardSVGMinimal(){const P=1/PXK,K='#1a1a1a';let s='<rect width="1500" height="1000" fill="#f3f3f1"/><rect x="138" y="139" width="1225" height="722" fill="#ffffff"/>';
+ const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;let g='';
+ for(const x of[383,627,873,1118])g+=L(x,139,x,861);for(const y of[380,620])g+=L(138,y,1363,y);
+ let o='<rect x="138" y="139" width="1225" height="722"/><rect x="19" y="19" width="1462" height="962"/>';
+ for(const x of[138,383,627,873,1118,1363])o+=L(x,19,x,119)+L(x,881,x,981);
+ for(const y of[139,380,620,861])o+=L(19,y,119,y)+L(1381,y,1481,y);
+ o+=L(19,19,138,139)+L(1481,19,1363,139)+L(19,981,138,861)+L(1481,981,1363,861);
+ s+=`<g stroke="${K}" stroke-width="2.6" fill="none">${g}${o}</g>`;
+ const tri=(cx,cy,dx,dy,fill,w=30,h=20)=>{const l=Math.hypot(dx,dy);dx/=l;dy/=l;const px=-dy,py=dx;
+  const pt=[[cx+dx*h/2,cy+dy*h/2],[cx-dx*h/2+px*w/2,cy-dy*h/2+py*w/2],[cx-dx*h/2-px*w/2,cy-dy*h/2-py*w/2]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');
+  return `<polygon points="${pt}" fill="${fill?K:'#ffffff'}" stroke="${K}" stroke-width="2.4" stroke-linejoin="round"/>`;};
+ // 入（黒▼）は外周の入口マスの内側寄り、枠からはみ出さない。出（白抜き）は内周の四隅マスの角に外向き
+ for(let e=0;e<20;e++){if(!isEntrance(e))continue;const n=CELLS[e].name;if(Object.values(EXITS).includes(n))continue;
+  const[x,y]=xy(e).map(v=>v*P);
+  if(y<200)s+=tri(x,119,0,1,true);else if(y>800)s+=tri(x,881,0,-1,true);else if(x<200)s+=tri(118,y,1,0,true);else s+=tri(1383,y,-1,0,true);}
+ for(const[cx,cy,dx,dy]of[[138,139,1,1],[1363,139,-1,1],[138,861,1,-1],[1363,861,-1,-1]]){
+  s+=tri(cx-dx*20,cy-dy*20,dx,dy,true)+tri(cx+dx*20,cy+dy*20,-dx,-dy,false);}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${s}</svg>`;}
+const BOARD_URLS={};
+function buildStatic(){if(!BOARD_URLS[SKIN]){const svg=SKIN==='cyber'?boardSVGCyber():SKIN==='modern'?boardSVGModern():(SKIN==='minimal'||SKIN==='ruri'||SKIN==='mono')?boardSVGMinimal():boardSVG();try{BOARD_URLS[SKIN]=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));}catch(e){BOARD_URLS[SKIN]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}}
+ const BOARD_URL=BOARD_URLS[SKIN];const grad=(id,st)=>`<radialGradient id="${id}" cx=".4" cy=".38" r=".7">${st.map(([o,c,op])=>`<stop offset="${o}" stop-color="${c}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('')}</radialGradient>`;
+ let s=`<defs>${grad('pw',TH.pw)}${grad('pb',TH.pb)}</defs><image href="${BOARD_URL}" x="0" y="0" width="${BW}" height="${BH}" preserveAspectRatio="none"/>`;
+ $('stat').innerHTML=s;}
+function drawPaths(){let s='';if(UI.path){for(let e=0;e<20;e+=2){const path=pathOf(e);if(!path)continue;s+=pathLine(e,path,TH.path,.35,2);}}$('paths').innerHTML=s;}
+function pathLine(e,path,col,op,w){const pts=[xy(e),...path.map(xy)].map(p=>p.join(',')).join(' ');return `<polyline points="${pts}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-dasharray="3 6" stroke-linecap="round"/>`;}
+
+// ---- 瑠璃の双六子：実寸（径約1.45cm）に合わせた小さな駒を、実際の枚数だけ並べる ----
+// 盤の長辺（外周枠の外寸）を約54cmと仮定 → 径1.45cm ≒ 盤座標で半径9.2
+const GR=9.2;
+function glassLayout(n,bw,bh){let best=null;for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),s=Math.min(bw/c,bh/rows,GR*2.3);if(!best||s>best.s+.01)best={c,rows,s};}
+ const pts=[];for(let i=0;i<n;i++){const r=Math.floor(i/best.c),inRow=Math.min(best.c,n-r*best.c),k=i-r*best.c;
+  pts.push([(k-(inRow-1)/2)*best.s,(r-(best.rows-1)/2)*best.s]);}return pts;}
+function glassPieces(x,y,o,pts,op){const gl=TH.glow[o],st=TH.pstroke[o],f=o===0?'url(#pw)':'url(#pb)';let a='',b='';
+ for(const[dx,dy]of pts){const px=x+dx,py=y+dy;
+  // 透過光：光が駒を通って盤に落ちる色の影（下側）
+  a+=`<ellipse cx="${px+GR*.1}" cy="${py+GR*1.05}" rx="${GR*1.05}" ry="${GR*.62}" fill="${gl}" opacity=".28"/><ellipse cx="${px+GR*.05}" cy="${py+GR*1.1}" rx="${GR*.6}" ry="${GR*.32}" fill="${gl}" opacity=".6"/>`;
+  // 本体：半透明で盤の線が透ける。縁が濃く、中心が明るい
+  b+=`<circle cx="${px}" cy="${py}" r="${GR}" fill="${f}"/><circle cx="${px}" cy="${py}" r="${GR-.35}" fill="none" stroke="${st}" stroke-width=".7" opacity=".85"/>`
+   +`<ellipse cx="${px-GR*.38}" cy="${py-GR*.42}" rx="${GR*.3}" ry="${GR*.17}" transform="rotate(-38 ${px-GR*.38} ${py-GR*.42})" fill="#fff" opacity=".85"/>`
+   +`<ellipse cx="${px+GR*.3}" cy="${py+GR*.45}" rx="${GR*.32}" ry="${GR*.14}" transform="rotate(-20 ${px+GR*.3} ${py+GR*.45})" fill="#fff" opacity=".28"/>`;}
+ return `<g${op?` opacity="${op}"`:''}>${a}${b}</g>`;}
+// ランダム配置：マスごとに決まった乱数で置き場所を順に決める。1枚増えても既にある駒は動かない
+const SCAT={};function countLabel(c,x,y,pts,n,o){if(CNT==='off'||n<2)return '';const fs=18;
+ if(CNT==='front'){const w=n>=10?31:23;return `<rect x="${x-w/2}" y="${y-12}" width="${w}" height="24" rx="12" fill="${o===0?'#fff':'#1a1a1a'}" fill-opacity="${o===0?.92:.9}"${o===0?' stroke="#1a1a1a" stroke-width="1.2"':' stroke="#fff" stroke-width="1.4"'}/><text x="${x}" y="${y+6.4}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${o===0?'#1a1a1a':'#fff'}">${n}</text>`;}
+ let tx=x,by=y+Math.max(...pts.map(p=>p[1]))+GR+fs+1;const[,cy]=[0,y];
+ const horizOuter=c<20&&outerRect(c)[2]>outerRect(c)[3]*1.5,room=c>=20?y+CWY/2-3:1e9;
+ if(horizOuter||by>room){tx=x+Math.max(...pts.map(p=>p[0]))+GR+(n>=10?14:9);by=y+fs*.36;}
+ return `<text x="${tx}" y="${by}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="#1a1a1a" stroke="#fff" stroke-width="3" paint-order="stroke">${n}</text>`;}
+
+function scatter(c,n){const[bw,bh]=cellBox(c);const key=c;let L=SCAT[key];
+ if(!L){L=SCAT[key]=[];L.rng=mulberry32(c*7919+13);}
+ while(L.length<n){const rng=L.rng;
+  if(!L.length){L.push([(rng()-.5)*GR*.8,(rng()-.5)*GR*.8]);continue;}
+  // 寄せて置く：既にある駒のどれかに接する位置の候補から、中心に近いものを選ぶ（少しの揺らぎで自然に）
+  const D=GR*2.06;let best=null,bs=1e9;
+  for(let t=0;t<600&&!(best&&t>=150);t++){const ex=Math.floor(t/150)*GR*.8,lim=c>=20?[pr(c)-GR-2+ex,0]:[bw/2-GR+ex,bh/2-GR+2];const q=L[Math.floor(rng()*L.length)],a=rng()*Math.PI*2,px=q[0]+Math.cos(a)*D,py=q[1]+Math.sin(a)*D;
+   if(c>=20?Math.hypot(px,py)>lim[0]:(Math.abs(px)>lim[0]||Math.abs(py)>lim[1]))continue;
+   if(L.some(([qx,qy])=>Math.hypot(px-qx,py-qy)<GR*2-.01))continue;
+   const sc=Math.hypot(px,py*(c<20&&bh<bw?1.6:1))+rng()*GR*.6;if(sc<bs){bs=sc;best=[px,py];}}
+  if(!best){const a=rng()*Math.PI*2,r=rng()*GR*2;best=[Math.cos(a)*r,Math.sin(a)*r];}
+  L.push(best);}
+ return L.slice(0,n).slice().sort((p,q)=>p[1]-q[1]);}
+function monoPieces(x,y,o,pts,op){let s='';for(const[dx,dy]of pts){const px=x+dx,py=y+dy;
+  s+=o===0?`<circle cx="${px}" cy="${py}" r="${GR-.5}" fill="#fff" stroke="#1a1a1a" stroke-width="1.1"/>`
+          :`<circle cx="${px}" cy="${py}" r="${GR-.1}" fill="#1a1a1a" stroke="#fff" stroke-width=".9"/>`;}
+ return `<g${op?` opacity="${op}"`:''}>${s}</g>`;}
+const realPieces=(x,y,o,pts,op)=>TH.glass?glassPieces(x,y,o,pts,op):monoPieces(x,y,o,pts,op);
+function cellBox(c){if(c<20){const[,,w,h]=outerRect(c);return[w-8,h-10];}return[CWX-12,CWY-12];}
+function pieceSVG(x,y,o,n,r,op){if(TH.real)return realPieces(x,y,o,glassLayout(n,GR*2.3*Math.min(n,3),GR*2.3*Math.ceil(n/3)),op);
+const f=o===0?'url(#pw)':'url(#pb)',tc=TH.ptext[o],st=TH.pstroke[o];let s=`<g${op?` opacity="${op}"`:''}>`;
+ if(n>=3)s+=`<circle cx="${x+r*.25}" cy="${y+r*.25}" r="${r}" fill="${f}" stroke="${st}" stroke-width="1.3"/>`;
+ if(n>=2)s+=`<circle cx="${x+r*.12}" cy="${y+r*.12}" r="${r}" fill="${f}" stroke="${st}" stroke-width="1.3"/>`;
+ s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" stroke="${st}" stroke-width="1.3"/>`;
+ if(n>=2)s+=`<text x="${x}" y="${y+r*.32}" text-anchor="middle" font-size="${r*.85}" font-weight="800" fill="${tc}">${n}</text>`;
+ return s+'</g>';}
+function chipT(x,y,txt,bg,fg,fs){const w=Math.max(34,txt.length*fs*.92+12);return `<rect x="${x-w/2}" y="${y}" width="${w}" height="${fs+8}" rx="6" fill="${bg}"/><text x="${x}" y="${y+fs+1}" text-anchor="middle" font-size="${fs}" font-weight="800" fill="${fg}">${txt}</text>`;}
+function candMark(c,l1,l2,hot){const[x,y]=xy(c),r=pr(c)+8;let s=`<circle class="glow" cx="${x}" cy="${y}" r="${r}" fill="${TH.acc}22" stroke="${TH.acc}" stroke-width="3" stroke-dasharray="6 4"/>`;
+ s+=chipT(x,y+r-8,l1,TH.acc,TH.ink,isO(c)?14:16);if(l2)s+=chipT(x,y-r-14,l2,hot?TH.acc2:TH.inkA,hot?TH.ink:TH.acc,12);return s;}
+function optMark(c,label){const[x,y]=xy(c),r=pr(c)+8;return `<circle class="glow" cx="${x}" cy="${y}" r="${r}" fill="${TH.acc}26" stroke="${TH.acc}" stroke-width="3" stroke-dasharray="6 4"/>`+chipT(x,y+r-10,label,TH.acc,TH.ink,14);}
+
+// ---- 状態補助 ----
+function remaining(){return G.dice.filter((_,i)=>!G.used[i]);}
+const retPhase=()=>G&&!G.over&&!G.edit&&!G.rolled&&(G.retNeed||0)>(G.retUsed||0);
+function doReturn(c,cb){snapshot();busy=true;const p=G.turn;const nb=cloneB(G.b);nb.res[p]--;T.view=nb;render();
+ fly([resPt(p),xy(c)],p,26,()=>{T.view=null;G.b=applyReturn(G.b,p,c);G.retUsed++;G.last={from:-1,to:c};log(`　控えから復帰 → ${nm(c)}（賽1個分）`);
+  if(G.retUsed<G.retNeed&&!returnTargets(G.b,p).length)G.retNeed=G.retUsed;busy=false;render();save();if(cb)cb();});}
+function doReturnNoFly(c){snapshot();const p=G.turn;G.b=applyReturn(G.b,p,c);G.retUsed++;G.last={from:-1,to:c};log(`　控えから復帰 → ${nm(c)}（賽1個分）`);if(G.retUsed<G.retNeed&&!returnTargets(G.b,p).length)G.retNeed=G.retUsed;render();save();}
+function canAct(){return G&&!G.over&&!G.edit&&G.rolled&&!busy&&!isCpu(G.turn);}
+function log(t){G.log.unshift(t);if(G.log.length>400)G.log.length=400;}
+function refreshLegal(){G.legal=G.rolled&&!G.over?legalMoves(G.b,G.turn,remaining()):[];T.srcs=new Set(G.legal.map(m=>m.from));T.selSrc=null;T.cands=null;T.hover=null;
+ if(T.srcs.size===1&&canAct())select([...T.srcs][0],true);}
+function optLabel(b,p,m,long){if(m.k==='ret'&&long)return `賽${m.d}を使って${nm(m.land)}へ復帰`;
+ if(m.k==='ret')return '復帰';
+ if(m.inv<0)return isEntrance(m.land)&&!(m.k==='exit'&&m.d===1)?(long?'入口に留まる':'留まる'):(long?'ここで止まる':'止まる');
+ const nb=cloneB(b);removeFrom(nb,p,m.from);const c=m.cell,st=nb.own[c]===p?'重なって停止':nb.own[c]===1-p?'切って停止':'停止';
+ if(long)return (m.inv>0?'飛び越えて進む → ':'')+`${nm(c)}で${st}`;
+ return (m.inv>0?'飛越→':'')+(nb.own[c]===p?'重ねる':nb.own[c]===1-p?'切る':'停止');}
+function candidates(src){const p=G.turn,res=new Map();
+ (function dfs(b,dice,pos,seq){const L=legalMoves(b,p,dice).filter(m=>m.from===pos);const by=new Map();
+  for(const m of L){if(!by.has(m.land))by.set(m.land,[]);by.get(m.land).push(m);}
+  for(const[land,ms]of by){const ds=uniq(ms.map(m=>m.d));
+   const c={land,prefix:seq,opts:ms,board:b,label:ds.length>1?'復帰':[...seq.map(m=>m.d),ds[0]].join('+'),
+    inv:ms.some(m=>m.inv>=0),cut:b.own[land]===1-p,full:isEntrance(land)&&!ms.some(m=>m.inv>=0)&&!(ms[0].k==='exit'&&ms[0].d===1)};
+   if(!res.has(land)||seq.length<res.get(land).prefix.length)res.set(land,c);
+   if(dice.length>1)for(const m of ms)if(m.inv<0)dfs(applyMove(b,p,m),removeOne(dice,m.d),land,[...seq,m]);}
+ })(G.b,remaining(),src,[]);return res;}
+function select(src,quiet){T.selSrc=src;T.hover=null;T.cands=candidates(src);if(!quiet)render();}
+
+// ---- 描画 ----
+function render(){const b=G.b,v=T.view||b,act=canAct();
+ for(const p of[0,1]){let o=0,i=0;for(let c=0;c<NC;c++)if(b.own[c]===p){if(isO(c))o+=b.cnt[c];else i+=b.cnt[c];}
+  const who=G.mode==='pvp'?'人':isCpu(p)?'CPU・'+STRATS[G.cpu[p]]:'あなた';const mine=act&&G.turn===p&&!T.choose;
+  const ctl=control(b,p);
+  $('pl'+p).className='pl'+(G.turn===p&&!G.over&&!G.edit?' on':'');
+  $('pl'+p).innerHTML=`<div class="chip c${p}"></div><div class="pn">${NAMES[p]}<em>${who}</em></div>
+  <div class="st"><span>外周<b>${o}</b></span><span>内側<b>${i}</b></span><span class="sc${ctl>=S.win?' hot':''}">支配<b>${ctl}</b>/${S.win}</span></div>
+  <button class="res${(mine&&T.srcs.has(-1))||(retPhase()&&G.turn===p&&!isCpu(p)&&!busy)?' can':''}${mine&&T.selSrc===-1?' sel':''}" data-res="${p}">控え<b>${v.res[p]}</b></button>`;}
+ let s='';
+ if(UI.num)for(let c=0;c<NC;c++){const[x,y]=xy(c);if(isO(c)){const[rx,ry,w,h]=outerRect(c);const hz=w>h*1.4,vt=h>w*1.4,lx=hz?rx+6:rx+w/2,ly=hz?ry+h-6:vt?ry+14:ry+h-6;s+=`<text x="${lx}" y="${ly}" text-anchor="${hz?'start':'middle'}" font-size="10.5" font-weight="700" fill="#f4e8c8" opacity=".85" stroke="#1a0d06" stroke-width="2.5" paint-order="stroke">${nm(c)}</text>`;}else s+=`<text x="${x-50}" y="${y-40}" font-size="12" font-weight="700" fill="#f4e8c8" opacity=".8" stroke="#1a0d06" stroke-width="2.5" paint-order="stroke">${nm(c)}</text>`;}
+ if(G.last&&!T.choose&&!G.edit){const L=G.last;for(const c of[L.from,L.to].filter(c=>c>=0)){const[x,y]=xy(c),r=isO(c)?30:52;s+=`<rect x="${x-r}" y="${y-r}" width="${r*2}" height="${r*2}" rx="8" fill="none" stroke="${TH.last}" stroke-width="2.5" opacity=".8" ${c===L.from?'stroke-dasharray="6 5"':''}/>`;}}
+ // 制圧中：勝利数に達して次の手番開始を待っている側の支配マスを薄く塗り、内枠の上に名札
+ if(!G.over&&!G.edit&&S.winTiming==='next'){const R=[0,1].filter(p=>control(b,p)>=S.win);
+  R.forEach((p,k)=>{for(let c=20;c<NC;c++)if(b.own[c]===p){const[x,y]=xy(c);s+=`<rect x="${x-CWX/2+3}" y="${y-CWY/2+3}" width="${CWX-6}" height="${CWY-6}" rx="3" fill="${TH.reach||TH.acc}14" stroke="${TH.reach||TH.acc}" stroke-width="1.2" opacity=".7"/>`;}
+   s+=chipT(BW/2+(R.length>1?(k?60:-60):0),IY0-9,`${NAMES[p]} 制圧中`,TH.reach||TH.acc,TH.ink,12);});}
+ for(let c=0;c<NC;c++)if(v.cnt[c]){const[x,y]=xy(c);s+=TH.real?(()=>{const P=scatter(c,v.cnt[c]);return realPieces(x,y,v.own[c],P)+countLabel(c,x,y,P,v.cnt[c],v.own[c]);})():pieceSVG(x,y,v.own[c],v.cnt[c],pr(c));}
+ if(act&&T.choose){const ch=T.choose;const[x,y]=xy(ch.land);if(ch.opts[0].k!=='ret')s+=pieceSVG(x,y,G.turn,1,pr(ch.land),.8);
+  if(ch.opts.some(m=>m.inv>=0))s+=pathLine(ch.land,pathOf(ch.land),TH.acc,.9,4);
+  const seen=new Set();for(const m of ch.opts){const c=m.inv>=0?m.cell:m.land;if(seen.has(c))continue;seen.add(c);s+=optMark(c,optLabel(b,G.turn,m,false));}}
+ else if(act&&(!T.view||T.drag)){
+  for(const sr of T.srcs){if(sr<0||sr===T.selSrc)continue;const[x,y]=xy(sr);s+=`<circle class="glow" cx="${x}" cy="${y}" r="${pr(sr)+6}" fill="none" stroke="${TH.acc}" stroke-width="2.5" opacity=".75"/>`;}
+  if(T.selSrc!==null){if(T.selSrc>=0&&!T.drag){const[x,y]=xy(T.selSrc);s+=`<circle cx="${x}" cy="${y}" r="${pr(T.selSrc)+6}" fill="none" stroke="${TH.sel}" stroke-width="3.5"/>`;}
+   for(const c of T.cands.values()){const l2=c.cut?'切る':c.inv?'入口':c.full?'満杯':'';
+    if(T.hover===c.land){const[x,y]=xy(c.land);s+=`<circle cx="${x}" cy="${y}" r="${pr(c.land)+14}" fill="${TH.acc}33" stroke="${TH.sel}" stroke-width="3"/>`;}
+    s+=candMark(c.land,c.label,l2,c.cut||c.inv);}
+   const hc=T.hover!==null&&T.cands.get(T.hover);
+   if(hc){s+=pathLine(hc.land,pathOf(hc.land),TH.acc,.9,4);for(const m of hc.opts)if(m.inv>=0)s+=optMark(m.cell,optLabel(hc.board,G.turn,m,false));}}}
+ if(retPhase()&&!isCpu(G.turn)&&!busy){for(const c of returnTargets(G.b,G.turn))s+=optMark(c,'復帰');}
+ if(G.edit){for(let c=0;c<NC;c++){const[x,y]=xy(c);s+=`<circle cx="${x}" cy="${y}" r="${isO(c)?24:46}" fill="none" stroke="${TH.edit}" stroke-width="1" opacity=".35"/>`;}}
+ $('dyn').innerHTML=s;
+ // 中央状況
+ $('cen').innerHTML='中央：'+[32,33,34].map(c=>`<span class="cc ${b.own[c]===0?'w':b.own[c]===1?'b':''}">${nm(c)} ${b.own[c]<0?'―':NAMES[b.own[c]]+(b.cnt[c]>1?'×'+b.cnt[c]:'')}</span>`).join('');
+ // 警告
+ const hot=[0,1].filter(p=>control(b,p)>=S.win);const sieged=S.siege!=='off'&&!G.over&&!G.edit&&besieged(b,G.turn)&&(G.siege0||false)&&!(S.retEnemy&&RETURN_PTS[1-G.turn].some(n=>b.own[IDX[n]]===G.turn));
+ $('warn').classList.toggle('hide',(!hot.length&&!sieged)||G.over||!!G.edit);
+ if(sieged)$('warn').textContent=`${NAMES[G.turn]}は自陣の両隅（${RETURN_PTS[G.turn].join('・')}）を取られています。この手番の終わりまでに1か所でも取り返さないと負け${S.siege==='reserve'?'（控えがある場合）':''}。`;
+ else if(hot.length)$('warn').textContent=hot.map(p=>`${NAMES[p]}が${control(b,p)}マス支配中！`).join(' ')+(S.winTiming==='next'?`　次の手番開始時に${S.win}マス以上なら勝利（相手は反撃のチャンス）。`:'');
+ // 賽
+ const dv=G.dice.length?G.dice:(G.lastRoll||[1,1]);
+ $('dice').innerHTML=dv.map((n,i)=>`<div class="die${n===1?' p1':''}${!G.dice.length?' idle':G.used[i]?' used':''}">${[...Array(9)].map((_,k)=>`<i class="${PIPS[n].includes(k)?'v':''}"></i>`).join('')}</div>`).join('');
+ const human=!isCpu(G.turn)&&!G.over&&!G.edit;
+ $('playbar').classList.toggle('hide',!!G.edit);
+ const rp=retPhase(),nd=S.dice-(G.retUsed||0);
+ $('bRoll').classList.toggle('hide',!(human&&!G.rolled&&(!rp||!S.retPriority)&&!busy));
+ $('bRoll').textContent=rp?`復帰せずに賽を${nd}個振る`:nd<=0?'手番終了（賽なし）':nd<S.dice?`賽を${nd}個振る`:'賽を振る';
+ $('bEnd').classList.toggle('hide',!(human&&G.rolled&&!G.legal.length&&!T.choose&&!busy));
+ $('bUndo').disabled=!G.hist.length||busy||G.mode==='cvc'||!!G.edit;
+ $('bResign').disabled=G.over||busy||G.mode==='cvc'||!!G.edit;
+ $('bPause').classList.toggle('hide',G.mode!=='cvc');$('bSpeed').classList.toggle('hide',G.mode!=='cvc');
+ $('bPause').textContent=G.paused?'再開':'一時停止';
+ $('choice').classList.toggle('hide',!(act&&T.choose));
+ if(T.choose&&act){$('choiceTxt').textContent=T.choose.opts[0].k==='ret'?'どの賽を使って復帰しますか？':`${nm(T.choose.land)}に着きました。行き先を選んでください。`;
+  $('choiceBtns').innerHTML=T.choose.opts.map((m,i)=>`<button class="opt-b" data-opt="${i}">${optLabel(b,G.turn,m,true)}</button>`).join('')+'<button class="sub" id="bCancel">取り消す</button>';}
+ $('edit').classList.toggle('hide',!G.edit);
+ document.querySelectorAll('[data-tool]').forEach(e=>e.classList.toggle('on',e.dataset.tool===UI.tool));
+ let t='';const N=NAMES[G.turn];
+ if(G.edit)t=`研究モード：白${countOn(b,0)}／黒${countOn(b,1)}駒を配置中（各${S.pieces}駒まで。残りは控え）。`;
+ else if(G.over)t='決着しました。';
+ else if(isCpu(G.turn))t=`CPU（${N}・${STRATS[G.cpu[G.turn]]}）の手番…${G.paused?'（一時停止中）':''}`;
+ else if(retPhase())t=`${N}：控えの駒を復帰させます（あと${G.retNeed-G.retUsed}個）。「復帰」と出ている自陣の角をタップ、または控えからドラッグ。1個につき振る賽が1個減ります。`;
+ else if(!G.rolled)t=`${N}の手番（第${G.turnNo}手）：${S.dice-(G.retUsed||0)>0?`賽を${S.dice-(G.retUsed||0)}個振ってください。`:'復帰で賽を使い切りました。「手番終了」を押してください。'}`;
+ else if(busy)t='移動中…';
+ else if(T.choose)t='行き先を選んでください。';
+ else if(!G.legal.length)t=G.used.some(Boolean)?'この手番の移動は終わりです。「手番終了」で交代。':'使える賽がありません。「手番終了」で交代。';
+ else if(T.selSrc!==null)t='光っている候補をタップ、またはドラッグ。数字は使う賽の目。入口の上までドラッグすると侵入先が出ます。';
+ else t=`${N}：光っている駒${T.srcs.has(-1)?'か「控え」':''}をタップ（ドラッグ）すると行き先候補が出ます。${T.srcs.has(-1)&&S.retPriority?'（控えの復帰が優先）':''}`;
+ $('status').textContent=t;
+ $('log').innerHTML=G.log.slice(0,120).map(l=>`<div>${l}</div>`).join('');}
+const countOn=(b,p)=>{let n=0;for(let c=0;c<NC;c++)if(b.own[c]===p)n+=b.cnt[c];return n;};
+
+// ---- 保存 ----
+function save(){try{localStorage.setItem(KEY,JSON.stringify({G:{...G,legal:undefined},S}));}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.G&&d.G.b&&!d.G.over){S={...DEFAULTS,...d.S};G=d.G;G.edit=null;G.paused=false;refreshLegal();return true;}}catch(e){}return false;}
+
+// ---- 対局進行 ----
+function newGame(cfg,board,turn){S={...DEFAULTS,...cfg.rules};if(cfg.randomSide)cfg={...cfg,cpuSide:rnd()<.5?0:1};
+ G={b:board||setupBoard(S.setup),turn:turn||0,dice:[],used:[],rolled:false,over:false,mode:cfg.mode,cpuSide:cfg.cpuSide,cpu:cfg.cpu,cpuMode:cfg.cpuMode||'full',gid:Math.random(),log:[],hist:[],turnNo:1,last:null,legal:[],lastRoll:null,edit:null,paused:false,cfg:cfg.randomSide?{...cfg,cpuSide:undefined}:cfg};
+ Object.assign(T,{selSrc:null,cands:null,srcs:new Set(),view:null,choose:null,pre:null,drag:false,hover:null});
+ log(`v3.3 対局開始：${SETUP_NAMES[S.setup]||'自由配置'}・${{pvp:'人対人',cpu:'人対CPU',cvc:'CPU対CPU'}[G.mode]}・${S.win}マス支配・隅${S.corner==='diag'?'斜め経路':'簡略'}`);
+ if(G.mode==='cpu')log(`あなたは${NAMES[1-G.cpuSide]}（${G.cpuSide===1?'先手':'後手'}）です${cfg.randomSide?'（ランダム）':''}`);
+ drawPaths();render();save();startTurn();}
+function startTurn(){if(G.over)return;
+ if(S.winTiming==='next'&&control(G.b,G.turn)>=S.win){gameOver(G.turn,`${NAMES[G.turn]}が手番開始時に${control(G.b,G.turn)}マスを維持`);return;}
+ G.siege0=besieged(G.b,G.turn);if(G.siege0&&S.siege!=='off'&&!(S.retEnemy&&RETURN_PTS[1-G.turn].some(n=>G.b.own[IDX[n]]===G.turn)))log(`⚠ ${NAMES[G.turn]}は自陣の両隅（${RETURN_PTS[G.turn].join('・')}）を取られています。この手番で取り返せないと負け${S.siege==='reserve'?'（控えがある場合）':''}`);
+ G.retUsed=0;G.retNeed=returnNeed(G.b,G.turn);if(G.retNeed)log(`第${G.turnNo}手 ${NAMES[G.turn]}：控え${G.b.res[G.turn]}個 → ${G.retNeed}個を復帰${S.retPriority?'':'できます'}（振る賽は${S.dice-G.retNeed}個）`);
+ render();maybeCpu();}
+function roll(){if(G.rolled||G.over)return;const n=S.dice-(G.retUsed||0);if(n<=0){log(`　賽なし（${G.retUsed}個を復帰）`);G.rolled=true;G.dice=[];G.used=[];G.legal=[];render();save();return;}
+ const v=rollDice(rnd,n);G.dice=v;G.lastRoll=v.slice(0,n);G.used=v.map(()=>false);G.rolled=true;G.last=null;
+ log(`第${G.turnNo}手 ${NAMES[G.turn]}：${G.lastRoll.join('・')}${v.length>n?'（倍ゾロ）':''}`);refreshLegal();if(!G.legal.length)log('　動かせる手がありません');render();save();}
+function snapshot(){G.hist.push(JSON.stringify({b:G.b,turn:G.turn,dice:G.dice,used:G.used,rolled:G.rolled,turnNo:G.turnNo,log:G.log.slice(0,60),last:G.last,lastRoll:G.lastRoll,retNeed:G.retNeed||0,retUsed:G.retUsed||0,siege0:!!G.siege0}));if(G.hist.length>300)G.hist.shift();}
+function commit(m){snapshot();const p=G.turn,q=1-p,before=G.b;const caps=[];if(before.own[m.land]===q)caps.push(m.land);if(m.inv>=0&&before.own[m.cell]===q)caps.push(m.cell);
+ G.b=applyMove(G.b,p,m);const idx=G.dice.findIndex((v,i)=>!G.used[i]&&v===m.d);G.used[idx]=true;
+ const to=m.inv>=0?m.cell:m.land;G.last={from:m.from,to};
+ let t=`　${m.d}：${m.k==='ret'?'控えから復帰':nm(m.from)+(m.k==='exit'?'から出撃':'')} → ${nm(m.land)}`;if(m.inv>=0)t+=` → 侵入 ${nm(m.cell)}`;
+ const cut=G.b.res[q]-before.res[q];if(cut>0)t+=`（${NAMES[q]}を${cut}個切る）`;log(t);
+ if(caps.length&&!REDUCE&&speed<3)for(const c of caps)ghost(c,q,before.cnt[c]);}
+function endTurn(){const P=G.turn;snapshot();
+ if(siegeLost(G.b,P,G.siege0)){gameOver(1-P,`${NAMES[P]}が自陣の両隅を取り返せなかった`);return;}
+ const ctl=control(G.b,P);
+ if(S.winTiming==='immediate'&&ctl>=S.win){gameOver(P,`${NAMES[P]}が${ctl}マス支配`);return;}
+ if(ctl>=S.win)log(`★ ${NAMES[P]}が${ctl}マス支配。${NAMES[1-P]}に反撃の1手番`);
+ G.turn=1-P;G.turnNo++;G.rolled=false;G.dice=[];G.used=[];settle(true);startTurn();}
+function gameOver(w,why){G.over=true;log(`決着：${NAMES[w]}の勝ち（${why}）`);$('overTitle').textContent=`${NAMES[w]}の勝ち`;
+ $('overTxt').textContent=`${why}。支配数 ${NAMES[0]}${control(G.b,0)}・${NAMES[1]}${control(G.b,1)}／第${G.turnNo}手`;settle(true);$('mOver').classList.remove('hide');}
+function settle(noLegal){busy=false;T.choose=null;T.view=null;T.drag=false;T.hover=null;if(!noLegal)refreshLegal();else{G.legal=G.rolled?legalMoves(G.b,G.turn,remaining()):[];T.srcs=new Set(G.legal.map(m=>m.from));T.selSrc=null;T.cands=null;}render();save();}
+function undo(){if(!G.hist.length||busy)return;let s;do{s=JSON.parse(G.hist.pop());}while(G.mode==='cpu'&&s.turn===G.cpuSide&&G.hist.length);
+ if(G.mode==='cpu'&&s.turn===G.cpuSide)return;delete s.log;Object.assign(G,s);G.over=false;log('（1手戻しました）');refreshLegal();render();save();}
+
+// ---- アニメーション ----
+function movePts(m){const p=G.turn,pts=[];
+ if(m.k==='ret'){pts.push(resPt(p),xy(m.land));}
+ else if(m.k==='in'){let c=m.from;pts.push(xy(c));for(let i=0;i<m.d;i++){c=IN_NEXT(c);pts.push(xy(c));}}
+ else if(m.k==='out'){let c=m.from;pts.push(xy(c));for(let i=0;i<m.d;i++){c=OUT_NEXT(c);pts.push(xy(c));}}
+ else{pts.push(xy(m.from));let c=EXIT_OF(m.from);pts.push(xy(c));for(let i=1;i<m.d;i++){c=OUT_NEXT(c);pts.push(xy(c));}}
+ return pts;}
+function invPts(m){if(m.inv<0)return[];const path=pathOf(m.land);return path.slice(0,m.inv+1).map(xy);}
+function fly(pts,p,r,cb){const g=$('fly');if(REDUCE||speed>=3||pts.length<2){cb();return;}
+ g.innerHTML=pieceSVG(0,0,p,1,r);const total=Math.min(1400,(200+100*(pts.length-1))/speed),t0=performance.now();
+ const f=t=>{const e=Math.min(1,(t-t0)/total),s2=e<.5?2*e*e:1-2*(1-e)*(1-e),pos=s2*(pts.length-1),i=Math.min(pts.length-2,Math.floor(pos)),u=pos-i;
+  g.setAttribute('transform',`translate(${pts[i][0]+(pts[i+1][0]-pts[i][0])*u},${pts[i][1]+(pts[i+1][1]-pts[i][1])*u})`);
+  if(e<1)requestAnimationFrame(f);else{g.innerHTML='';g.removeAttribute('transform');cb();}};requestAnimationFrame(f);}
+function ghost(c,q,n){const el=document.createElementNS('http://www.w3.org/2000/svg','g');const[x0,y0]=xy(c),[x1,y1]=resPt(q);el.innerHTML=pieceSVG(0,0,q,n,pr(c));$('fly2').appendChild(el);
+ const t0=performance.now(),D=520/speed;const f=t=>{const e=Math.min(1,(t-t0)/D);el.setAttribute('transform',`translate(${x0+(x1-x0)*e},${y0+(y1-y0)*e-Math.sin(e*Math.PI)*30}) scale(${1-e*.4})`);el.setAttribute('opacity',String(1-e*.7));
+  if(e<1)requestAnimationFrame(f);else el.remove();};requestAnimationFrame(f);}
+function animateMove(m,mode,cb){if(mode==='none'){cb();return;}const p=G.turn;
+ const pts=mode==='inv'?[xy(m.land),...invPts(m)]:[...movePts(m),...invPts(m)];
+ if(pts.length<2){cb();return;}const nb=cloneB(G.b);removeFrom(nb,p,m.from);T.view=nb;render();fly(pts,p,26,()=>{T.view=null;cb();});}
+function playMoves(ms,mode,cb){let i=0;const gid=G.gid;const next=()=>{if(G.gid!==gid)return;if(i>=ms.length){cb();return;}const m=ms[i++];animateMove(m,mode,()=>{commit(m);render();setTimeout(next,mode==='none'?0:60/speed);});};next();}
+function runCand(c,dropped,direct){busy=true;T.pre={b:cloneB(G.b),used:G.used.slice(),log:G.log.slice(),last:G.last,hist:G.hist.length};T.selSrc=null;T.cands=null;T.hover=null;
+ if(direct){playMoves([...c.prefix,direct],dropped?'none':'full',()=>settle());return;}
+ const multi=c.opts.length>1;
+ playMoves(multi?c.prefix:[...c.prefix,c.opts[0]],dropped?'none':'full',()=>{
+  if(!multi){settle();return;}
+  const last=c.opts[0];const go=()=>{T.choose={land:c.land,opts:c.opts};const nb=cloneB(G.b);if(last.k!=='ret')removeFrom(nb,G.turn,last.from);T.view=nb;busy=false;render();};
+  if(dropped||last.k==='ret')go();else{const pts=movePts(last);if(pts.length<2){go();return;}const nb=cloneB(G.b);removeFrom(nb,G.turn,last.from);T.view=nb;render();fly(pts,G.turn,26,go);}});}
+function pickOpt(m){busy=true;T.choose=null;const mode=m.k==='ret'?'full':'inv';animateMove(m,mode,()=>{commit(m);settle();});}
+function cancelChoose(){if(!T.pre)return;Object.assign(G,{b:T.pre.b,used:T.pre.used,log:T.pre.log,last:T.pre.last});G.hist.length=T.pre.hist;T.pre=null;settle();}
+
+function maybeCpu(){if(!G||G.over||G.edit||!isCpu(G.turn)||busy||G.paused)return;busy=true;render();const gid=G.gid,live=()=>G.gid===gid;
+ const d=speed>=3?30:speed>1?250:600;
+ const go=()=>{if(!live())return;if(G.paused){busy=false;render();return;}if(!G.dice.length){setTimeout(()=>{busy=false;if(!G.over)endTurn();},d);return;}const plan=cpuPlan(G.b,G.turn,remaining(),G.cpu[G.turn],rnd,G.cpuMode);
+  playMoves(plan,speed>=3?'none':'full',()=>setTimeout(()=>{if(!live())return;busy=false;if(!G.over)endTurn();},d));};
+ const doRoll=()=>{if(!live())return;if(G.paused){busy=false;render();return;}roll();setTimeout(go,d);};
+ const rets=()=>{if(!live())return;if(G.paused){busy=false;render();return;}if(retPhase()){const c=cpuReturn(G.b,G.turn,G.cpu[G.turn],rnd);if(c===undefined){G.retNeed=G.retUsed;rets();return;}
+   if(speed>=3){doReturnNoFly(c);busy=true;setTimeout(rets,d);}else doReturn(c,()=>{busy=true;setTimeout(rets,d);});return;}doRoll();};
+ if(G.rolled)setTimeout(go,d);else setTimeout(rets,d);}
+
+// ---- 入力 ----
+function svgPt(e){const s=$('board'),pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;return pt.matrixTransform(s.getScreenCTM().inverse());}
+function cellAt(x,y){for(let c=20;c<NC;c++){const[cx,cy]=xy(c);if(Math.abs(x-cx)<=CWX/2&&Math.abs(y-cy)<=CWY/2)return c;}
+ for(let c=0;c<20;c++){const[rx,ry,w,h]=outerRect(c);if(x>=rx-6&&x<=rx+w+6&&y>=ry-6&&y<=ry+h+6)return c;}return null;}
+function startDown(e,src,cell){down={x:e.clientX,y:e.clientY,src,cell,moved:false,cand:false};}
+function editTap(c){const b=G.b,tool=UI.tool;
+ if(tool==='x'){if(b.cnt[c]){b.cnt[c]--;if(!b.cnt[c])b.own[c]=-1;}}
+ else{const p=+tool;if(countOn(b,p)>=S.pieces)return;if(b.own[c]===1-p)return;if(isC(c)&&b.cnt[c]>=S.maxC)return;if(isO(c)&&b.cnt[c]>=1&&!S.outerStack)return;b.own[c]=p;b.cnt[c]++;}
+ b.res=[S.pieces-countOn(b,0),S.pieces-countOn(b,1)];render();}
+$('board').addEventListener('pointerdown',e=>{const pt=svgPt(e),cell=cellAt(pt.x,pt.y);if(cell===null)return;
+ if(G.edit){editTap(cell);return;}
+ if(retPhase()&&!busy&&!isCpu(G.turn)){if(returnTargets(G.b,G.turn).includes(cell))doReturn(cell);return;}
+ if(!canAct())return;
+ if(T.choose){startDown(e,null,cell);return;}
+ if(T.selSrc!==null&&T.cands.has(cell)&&cell!==T.selSrc){startDown(e,null,cell);down.cand=true;return;}
+ if(T.selSrc!==null&&T.hover!==null&&T.cands.get(T.hover).opts.some(m=>m.cell===cell)){startDown(e,null,cell);down.cand=true;return;}
+ if(T.srcs.has(cell)){const was=T.selSrc===cell;if(!was)select(cell);startDown(e,cell,cell);down.wasSel=was;return;}
+ startDown(e,null,cell);});
+document.addEventListener('pointerdown',e=>{const r=e.target.closest('[data-res]');if(r&&retPhase()&&!busy&&!isCpu(G.turn)&&+r.dataset.res===G.turn){down={x:e.clientX,y:e.clientY,src:-1,cell:null,moved:false,ret:true};return;}if(!r||!canAct()||T.choose||+r.dataset.res!==G.turn||!T.srcs.has(-1))return;const was=T.selSrc===-1;if(!was)select(-1);startDown(e,-1,null);down.wasSel=was;});
+document.addEventListener('pointermove',e=>{if(!down||down.src===null)return;
+ if(!down.moved&&down.ret&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down.moved=true;$('fly').innerHTML=pieceSVG(0,0,G.turn,1,26);}
+ if(down.ret){if(down.moved){const pt=svgPt(e);$('fly').setAttribute('transform',`translate(${pt.x},${pt.y-10}) scale(1.1)`);e.preventDefault();}return;}
+ if(!down.moved&&Math.hypot(e.clientX-down.x,e.clientY-down.y)>8){down.moved=true;T.drag=true;T.hover=null;const nb=cloneB(G.b);removeFrom(nb,G.turn,down.src);T.view=nb;render();$('fly').innerHTML=pieceSVG(0,0,G.turn,1,26);}
+ if(down.moved){const pt=svgPt(e);$('fly').setAttribute('transform',`translate(${pt.x},${pt.y-10}) scale(1.1)`);e.preventDefault();
+  const c=cellAt(pt.x,pt.y);if(c!==null&&T.cands.has(c)&&T.hover!==c){T.hover=T.cands.get(c).inv?c:null;render();}}},{passive:false});
+function endDrag(){$('fly').innerHTML='';$('fly').removeAttribute('transform');T.view=null;T.drag=false;}
+document.addEventListener('pointerup',e=>{if(!down)return;const d=down;down=null;
+ if(d.ret){$('fly').innerHTML='';$('fly').removeAttribute('transform');if(d.moved){const pt=svgPt(e),c=cellAt(pt.x,pt.y);if(c!==null&&returnTargets(G.b,G.turn).includes(c)){doReturnNoFly(c);return;}}render();return;}
+ if(d.moved){endDrag();const pt=svgPt(e),c=cellAt(pt.x,pt.y);
+  if(c!==null&&T.cands&&T.cands.has(c)&&c!==d.src){runCand(T.cands.get(c),true);return;}
+  if(c!==null&&T.hover!==null){const cd=T.cands.get(T.hover),o=cd.opts.find(m=>m.inv>=0&&m.cell===c);if(o){runCand(cd,true,o);return;}}
+  T.hover=null;render();return;}
+ if(T.choose){const c=d.cell;if(c===null)return;const os=T.choose.opts.filter(m=>(m.inv>=0?m.cell:m.land)===c);if(os.length===1)pickOpt(os[0]);return;}
+ if(d.wasSel&&d.src!==null){T.selSrc=null;T.cands=null;T.hover=null;render();return;}
+ if(d.cand){if(T.cands.has(d.cell)){runCand(T.cands.get(d.cell),false);return;}
+  const cd=T.cands.get(T.hover),o=cd&&cd.opts.find(m=>m.inv>=0&&m.cell===d.cell);if(o)runCand(cd,false,o);}});
+document.addEventListener('pointercancel',()=>{if(down&&down.moved){endDrag();T.hover=null;render();}down=null;});
+document.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(o&&T.choose&&!busy){pickOpt(T.choose.opts[+o.dataset.opt]);return;}
+ if(e.target.id==='bCancel'&&!busy)cancelChoose();
+ const tl=e.target.closest('[data-tool]');if(tl){UI.tool=tl.dataset.tool;render();}});
+
+// ---- 設定フォーム ----
+const FORM=[
+ ['skin','意匠',[['minimal','ミニマル（既定）'],['mono','白黒駒・実寸（ミニマル盤）'],['ruri','瑠璃駒・実寸（ミニマル盤）'],['modern','シンプル・モダン'],['cyber','サイバーパンク'],['shoso','正倉院（実物の意匠）']],'wide'],
+ ['cnt','枚数の数字（実寸の駒）',[['off','表示しない'],['front','粒の前面'],['below','粒の下']]],
+ ['mode','対戦モード',[['cpuR','人間対CPU（白か黒かはランダム）'],['pvp','人間対人間'],['cpu0','人間（白）対CPU'],['cpu1','人間（黒）対CPU'],['cvc','CPU対CPU']],'wide'],
+ ['cpuW','白CPUの戦術',Object.entries(STRATS)],['cpuB','黒CPUの戦術',Object.entries(STRATS)],
+ ['cpuMode','CPUの読み',[['full','精密（手番全体）'],['fast','高速（1手ずつ）']]],
+ ['setup','初期配置',Object.entries(SETUP_NAMES)],
+ ['pieces','駒数',[10,12,15,18,20].map(v=>[v,v+'駒'])],['dice','賽の数',[1,2,3].map(v=>[v,v+'個'])],
+ ['dbl4','ゾロ目',[['false','通常2回'],['true','4回（倍ゾロ）']]],
+ ['win','勝利の支配数',[7,8,9,10].map(v=>[v,v+'マス'])],
+ ['winTiming','勝利判定',[['next','次の自分の手番開始時'],['immediate','到達した手番の終了時']]],
+ ['corner','四隅の侵入',[['diag','斜め経路型（3マス）'],['simple','簡略型（対応Iへ）']]],
+ ['forceInv','入口での侵入',[['true','強制'],['false','任意']]],
+ ['outerStack','外周の重ね',[['true','可'],['false','不可（1マス1駒）']]],
+ ['maxI','Iマスの重ね上限',[[0,'無制限'],[2,'2駒'],[3,'3駒'],[4,'4駒'],[5,'5駒']]],
+ ['maxC','Cマスの重ね上限',[[1,'1駒'],[2,'2駒'],[3,'3駒']]],
+ ['jumpOwn1','自駒1個の飛越し',[['true','可（選択）'],['false','不可（重なる）']]],
+ ['jumpOpp2','相手2駒以上の飛越し',[['true','可'],['false','不可（経路が止まる）']]],
+ ['retPriority','控えの復帰',[['true','優先（必須）'],['false','任意']]],
+ ['retEnemy','相手陣の角への復帰',[['true','自駒が占めていれば復帰できる'],['false','できない（自陣の角だけ）']]],
+ ['siege','自陣の両隅を取られたとき',[['reserve','次の手番で取り返せず控えがあれば負け'],['always','次の手番で取り返せなければ負け'],['off','負けにしない']]],
+ ['retTiming','復帰のタイミング',[['before','手番の最初（1個につき賽1個減）'],['after','賽を振った後（出目を1個使う）']]]];
+function buildForm(cfg){$('setForm').innerHTML=FORM.map(([k,l,opts,w])=>`<label class="${w||''}">${l}<select id="f_${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`).join('');
+ const r=cfg.rules,vals={skin:SKIN,cnt:CNT,mode:cfg.randomSide?'cpuR':cfg.mode==='cpu'?'cpu'+(1-cfg.cpuSide):cfg.mode,cpuW:cfg.cpu[0]||'balance',cpuB:cfg.cpu[1]||'balance',cpuMode:cfg.cpuMode||'full',...r};
+ for(const[k]of FORM)$('f_'+k).value=String(vals[k]);}
+function readForm(){const v=k=>$('f_'+k).value;const rules={};for(const k of Object.keys(DEFAULTS)){const el=$('f_'+k);if(!el)continue;const x=el.value;rules[k]=x==='true'?true:x==='false'?false:isNaN(+x)?x:+x;}
+ const mode=v('mode');return{mode:mode.startsWith('cpu')?'cpu':mode,randomSide:mode==='cpuR',cpuSide:mode==='cpu0'?1:0,cpu:[v('cpuW'),v('cpuB')],cpuMode:v('cpuMode'),rules:{...DEFAULTS,...rules}};}
+const DEFAULT_CFG={mode:'cpu',randomSide:true,cpuSide:1,cpu:['balance','balance'],cpuMode:'full',rules:{...DEFAULTS}};
+
+// ---- 分析 ----
+let simRun=null;
+function runSim(){const cfg=readForm(),N=+$('simN').value,maxT=Math.max(10,+$('simMax').value||500),seed=+$('simSeed').value||1,mode=$('simMode').value,strats=[$('simW').value,$('simB').value];
+ const simS={...DEFAULTS,...cfg.rules},rng=mulberry32(seed),st=newStats();let done=0;const t0=performance.now();
+ simRun={stop:false};const me=simRun;$('simRun').disabled=true;$('simStop').disabled=false;$('simOut').innerHTML='';if(G.mode==='cvc')G.paused=true;
+ const chunk=()=>{if(me.stop){fin(true);return;}const saved=S;S=simS;const tEnd=performance.now()+40;
+  try{while(done<N&&performance.now()<tEnd){simGame(rng,strats,maxT,mode,st);done++;}}finally{S=saved;}
+  $('simBar').style.width=(100*done/N)+'%';$('simMsg').textContent=`${done} / ${N} 局`;if(done<N)setTimeout(chunk,0);else fin(false);};
+ const fin=stopped=>{$('simRun').disabled=false;$('simStop').disabled=true;simRun=null;const sm=summarize(st);
+  sm.settings={...simS,strategies:{white:strats[0],black:strats[1]},cpuMode:mode,seed,maxTurns:maxT,requested:N,stopped};
+  $('simMsg').textContent=`${stopped?'中止':'完了'}：${st.games}局・${((performance.now()-t0)/1000).toFixed(1)}秒`;showSim(sm);};
+ chunk();}
+function showSim(sm){const pct=x=>(x*100).toFixed(1)+'%';
+ const rows=[['平均決着手番数',sm.avgTurns],['中央値',sm.medianTurns],['最大・最小',sm.maxTurns+' / '+sm.minTurns],['決着率',pct(sm.decidedRate)],['未決着率',pct(sm.undecidedRate)],
+  ['先手（白）勝率',pct(sm.firstWinRate)],['後手（黒）勝率',pct(sm.secondWinRate)],['捕獲回数／局',sm.capturesPerGame],['復帰回数／局',sm.returnsPerGame],['外周への出撃／局',sm.exitsPerGame],
+  ['外周からの侵入／局',sm.invasionsPerGame],...Object.entries(sm.pathUsePerGame).map(([k,v])=>['　経路 '+k,v]),
+  ['C1到達／局',sm.centerArrivalsPerGame.C1],['C2到達／局',sm.centerArrivalsPerGame.C2],['C3到達／局',sm.centerArrivalsPerGame.C3],['中央への初到達手番',sm.firstCenterTurnAvg??'―'],
+  ['自駒1個の飛越し／局',sm.own1JumpsPerGame],['自駒1個への重なり／局',sm.own1StacksPerGame],['単独駒の割合（内側）',pct(sm.singleRatio)],
+  ['滞在：外周',pct(sm.occupancy.outer)],['滞在：内周',pct(sm.occupancy.inner)],['滞在：中央',pct(sm.occupancy.center)],['滞在：控え',pct(sm.occupancy.reserve)],
+  ['最終支配数（白／黒）',sm.finalControlAvg.white+' / '+sm.finalControlAvg.black]];
+ const flat=[];(function f(o,pre){for(const[k,v]of Object.entries(o)){if(v&&typeof v==='object')f(v,pre+k+'.');else flat.push([pre+k,v]);}})(sm,'');
+ $('simOut').innerHTML=`<table>${rows.map(([a,b])=>`<tr><td>${a}</td><td>${b}</td></tr>`).join('')}</table>
+ <div class="row" style="margin-top:10px"><button class="sub" data-copy="simJson">JSONをコピー</button><button class="sub" data-copy="simCsv">CSVをコピー</button></div>
+ <textarea id="simJson" readonly>${JSON.stringify(sm,null,1)}</textarea><textarea id="simCsv" readonly>key,value\n${flat.map(([k,v])=>`${k},${v}`).join('\n')}</textarea>`;}
+function copyText(txt,btn){const done=()=>{if(btn){const o=btn.textContent;btn.textContent='コピーしました';setTimeout(()=>btn.textContent=o,1500);}};
+ try{navigator.clipboard.writeText(txt).then(done,()=>fallback());}catch(e){fallback();}
+ function fallback(){const ta=document.createElement('textarea');ta.value=txt;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){}ta.remove();}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-copy]');if(b)copyText($(b.dataset.copy).value,b);});
+
+// ---- ボタン ----
+const open=id=>$(id).classList.remove('hide'),close=id=>$(id).classList.add('hide');
+$('bRoll').onclick=()=>{if(busy||isCpu(G.turn)||G.edit)return;if(retPhase())G.retNeed=G.retUsed;if(S.dice-(G.retUsed||0)<=0){roll();endTurn();return;}roll();};
+$('bEnd').onclick=()=>{if(canAct()&&!G.legal.length)endTurn();};
+$('bUndo').onclick=undo;
+$('bRestart').onclick=()=>{if(G.edit)return;open('mConfirm');};
+$('cYes').onclick=()=>{close('mConfirm');busy=false;newGame(G.cfg||DEFAULT_CFG);};
+$('cNo').onclick=()=>close('mConfirm');
+const resignSide=()=>G.mode==='cpu'?1-G.cpuSide:G.turn;
+$('bResign').onclick=()=>{if(G.over||busy||G.edit||G.mode==='cvc')return;const p=resignSide();$('rTxt').textContent=`${NAMES[p]}の負けとして、この対局を終えます。`;open('mResign');};
+$('rYes').onclick=()=>{close('mResign');if(G.over||busy)return;const p=resignSide();gameOver(1-p,`${NAMES[p]}が投了`);};
+$('rNo').onclick=()=>close('mResign');
+$('bPause').onclick=()=>{G.paused=!G.paused;render();if(!G.paused)maybeCpu();};
+$('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('bSpeed').textContent='速度：'+{1:'通常',2:'速い',3:'最速'}[speed];};
+$('tNum').onclick=()=>{UI.num=!UI.num;$('tNum').classList.toggle('on',UI.num);render();};
+$('tPath').onclick=()=>{UI.path=!UI.path;$('tPath').classList.toggle('on',UI.path);drawPaths();};
+$('bCopyLog').onclick=e=>copyText(G.log.slice().reverse().join('\n'),e.target);
+$('bSet').onclick=()=>{buildForm(G.cfg||DEFAULT_CFG);open('mSet');};
+$('sClose').onclick=()=>close('mSet');
+$('sDefault').onclick=()=>{buildForm(DEFAULT_CFG);$('f_skin').value='minimal';$('f_cnt').value='off';};
+$('sStart').onclick=()=>{close('mSet');busy=false;CNT=$('f_cnt').value;try{localStorage.setItem('jinko-cnt',CNT);}catch(e){}setSkin($('f_skin').value);newGame(readForm());};
+$('sEdit').onclick=()=>{const cfg=readForm();close('mSet');busy=false;S={...DEFAULTS,...cfg.rules};
+ G={...G,b:setupBoard(S.setup),edit:{cfg},over:false,rolled:false,dice:[],used:[],legal:[],last:null};T.choose=null;T.selSrc=null;T.view=null;render();};
+$('eClear').onclick=()=>{G.b=newBoard();G.b.res=[S.pieces,S.pieces];render();};
+$('eCancel').onclick=()=>{const cfg=G.edit.cfg;G.edit=null;newGame(G.cfg||cfg);};
+$('eStart').onclick=()=>{const cfg=G.edit.cfg,b=cloneB(G.b);b.res=[S.pieces-countOn(b,0),S.pieces-countOn(b,1)];G.edit=null;newGame(cfg,b,+$('eTurn').value);log('研究モードの局面から開始');render();};
+$('bSim').onclick=()=>{if(!$('simW').options.length){const o=Object.entries(STRATS).map(([v,t])=>`<option value="${v}">${t}</option>`).join('');$('simW').innerHTML=o;$('simB').innerHTML=o;$('simW').value='balance';$('simB').value='balance';}
+ if(!$('f_mode'))buildForm(G.cfg||DEFAULT_CFG);open('mSim');};
+$('simRun').onclick=runSim;$('simStop').onclick=()=>{if(simRun)simRun.stop=true;};$('simClose').onclick=()=>close('mSim');
+$('bRules').onclick=()=>open('mRules');$('rClose').onclick=()=>close('mRules');
+$('oAgain').onclick=()=>{close('mOver');buildForm(G.cfg||DEFAULT_CFG);open('mSet');};$('oClose').onclick=()=>close('mOver');
+for(const m of['mSet','mSim','mRules','mOver','mConfirm','mResign'])$(m).addEventListener('click',e=>{if(e.target.id===m)close(m);});
+
+buildStatic();
+if(load()){drawPaths();render();maybeCpu();}else{newGame(DEFAULT_CFG);open('mSet');buildForm(DEFAULT_CFG);}
+
+}
+</script>
+<script>if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))navigator.serviceWorker.register("sw.js");</script>
+</body>
+</html>
