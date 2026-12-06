@@ -26,7 +26,7 @@
 html,body{margin:0;height:100%;background:radial-gradient(ellipse at 30% 40%,#2a180d,#0c0604 75%);color:var(--ink);font:14px/1.45 -apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;overflow:hidden}
 body{touch-action:manipulation;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button,select,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
-.app{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:10px;position:fixed;inset:0;box-sizing:border-box;padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
+.app{display:grid;grid-template-columns:minmax(0,1fr) clamp(270px,30vw,380px);grid-template-rows:minmax(0,1fr);gap:10px;position:fixed;inset:0;box-sizing:border-box;padding:calc(6px + var(--sat)) calc(8px + var(--sar)) calc(6px + var(--sab)) calc(8px + var(--sal))}
 .boardArea{display:flex;align-items:center;justify-content:center;min-height:0;height:100%}
 #board{display:block;height:min(100%,calc((100vw - 300px - var(--sal) - var(--sar))*.6727));max-height:100%;width:auto;aspect-ratio:712/479;border-radius:6px;box-shadow:0 14px 40px #000c,0 0 0 1px #000;touch-action:none;-webkit-touch-callout:none;overflow:visible}
 .side>*{flex:none}
@@ -252,7 +252,6 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
  .app{display:block;height:auto;position:static;padding:calc(8px + var(--sat)) 8px calc(16px + var(--sab))}
  #board{width:100%;height:auto;margin:6px 0}
  .side{overflow:visible}
- #rot{display:block;font-size:12px;color:var(--gold);text-align:center;padding:6px;border:1px dashed var(--line);border-radius:9px;margin-bottom:6px}
 }
 @media (orientation:landscape) and (max-height:430px){.note{display:none}#status{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.glow,.res.can{animation:none}}
@@ -260,7 +259,6 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 </head>
 <body>
 <div class="app">
-<div id="rot">スマホを横向きにすると、盤を画面いっぱいに表示できます</div>
 <div class="boardArea"><svg id="board" viewBox="-6 -6 712 479" aria-label="盤面"><g id="stat"></g><g id="paths"></g><g id="dyn"></g><g id="fly" pointer-events="none"></g><g id="fly2" pointer-events="none"></g></svg></div>
 <aside class="side">
 <header><h1>沈香木画双六局<small>v3.3</small></h1>
@@ -341,7 +339,15 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 </div></div>
 
 <script>
-(function(){const set=()=>{const vv=window.visualViewport,h=Math.min(window.innerHeight,document.documentElement.clientHeight||1e9,vv?vv.height:1e9);document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');if(innerWidth>innerHeight){try{window.scrollTo(0,0);const se=document.scrollingElement||document.documentElement;se.scrollTop=0;se.scrollLeft=0;document.body.scrollTop=0;}catch(e){}}};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>{for(const d of[60,250,600,1200])setTimeout(set,d);});addEventListener('pageshow',set);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100);});})();
+(function(){
+ // 横向き：盤の大きさを、盤エリアの実際の幅と高さから計算して指定する（ブラウザごとの%高さの差を避ける）
+ const R=712/479;const fit=()=>{const b=document.getElementById('board'),a=document.querySelector('.boardArea');if(!b||!a)return;
+  if(innerWidth>innerHeight){const W=a.clientWidth,H=a.clientHeight;if(W>0&&H>0){const w=Math.floor(Math.min(W,H*R));b.style.width=w+'px';b.style.height=Math.floor(w/R)+'px';}}
+  else{b.style.width='';b.style.height='';}};
+ window.__fitBoard=fit;
+ addEventListener('DOMContentLoaded',()=>{fit();const a=document.querySelector('.boardArea');if(a&&window.ResizeObserver)new ResizeObserver(fit).observe(a);});
+ addEventListener('load',fit);
+const set=()=>{const vv=window.visualViewport,h=Math.min(window.innerHeight,document.documentElement.clientHeight||1e9,vv?vv.height:1e9);document.documentElement.style.setProperty('--vh',Math.floor(h)+'px');if(window.__fitBoard)window.__fitBoard();if(innerWidth>innerHeight){try{window.scrollTo(0,0);const se=document.scrollingElement||document.documentElement;se.scrollTop=0;se.scrollLeft=0;document.body.scrollTop=0;}catch(e){}}};set();addEventListener('resize',set);if(window.visualViewport)visualViewport.addEventListener('resize',set);addEventListener('orientationchange',()=>{for(const d of[60,250,600,1200])setTimeout(set,d);});addEventListener('pageshow',set);document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(set,100);});})();
 {
 // ===== 盤面データ（経路はここだけを直せば変更できる） =====
 // 盤の寸法は実物写真（傾き補正後 1500×1000画素）から実測：外縁の帯19・外周の帯100・内枠の帯19・内側1区画245×240
