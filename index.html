@@ -752,50 +752,59 @@ function rosette(cx,cy,R){const D='#2b130a';let s=`<g transform="translate(${cx.
  for(let i=0;i<6;i++){const a=i*60+30;s+=`<circle cx="0" cy="${-R*.42}" r="${R*.06}" fill="#a9dcc5" transform="rotate(${a})"/>`;}
  s+=`<circle r="${R*.17}" fill="#f5efe2" stroke="${D}" stroke-width="${R*.04}"/><circle r="${R*.08}" fill="${D}"/></g>`;return s;}
 // 木画（沈香木画双六局の意匠を清書）: 1500×1000 の盤座標で描く
-const MK={IV:'#efe2bf',IVs:'#d9c79a',OUT:'#24140b',NAVY:'#2c3350',GRN:'#6f9a80',TAN:'#c49a52',RED:'#a9473a'};
+const MK={IV:'#dccca4',IVs:'#b9a67c',OUT:'#3a2414',NAVY:'#34384b',GRN:'#5f7d6c',TAN:'#b48f58',RED:'#8f4a3a'};
 function mk_mkRng(s){return function(){s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const f1=v=>(+v).toFixed(1);
 // 象牙の帯（輪郭付きの太い曲線）
 function mk_band(d,w){return `<path d="${d}" fill="none" stroke="${MK.OUT}" stroke-width="${f1(w+3)}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${MK.IV}" stroke-width="${f1(w)}" stroke-linecap="round" stroke-linejoin="round"/>`;}
-function mk_fill(d,c){return `<path d="${d}" fill="${c}" stroke="${MK.OUT}" stroke-width="1.6" stroke-linejoin="round"/>`;}
+function mk_fill(d,c){return `<path d="${d}" fill="${c}" stroke="${MK.OUT}" stroke-width="1.1" stroke-linejoin="round"/>`;}
 // 唐草の半分（x>0側）。原点＝縁の中央、+y＝内側（枠の方向）
+// 中心線（点列）を Catmull-Rom で滑らかにし、幅を w0→w1 に細らせた帯（先がとがる）
+function mk_crPts(P,n){const out=[];for(let i=0;i<P.length-1;i++){const p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];
+  for(let k=0;k<n;k++){const t=k/n,t2=t*t,t3=t2*t;out.push([0,1].map(j=>.5*(2*p1[j]+(-p0[j]+p2[j])*t+(2*p0[j]-5*p1[j]+4*p2[j]-p3[j])*t2+(-p0[j]+3*p1[j]-3*p2[j]+p3[j])*t3)));}}
+ out.push(P[P.length-1]);return out;}
+function mk_ribbon(P,w0,w1,col){const q=mk_crPts(P,10),N=q.length,L=[],R=[];
+ for(let i=0;i<N;i++){const a=q[Math.max(0,i-1)],b=q[Math.min(N-1,i+1)];let dx=b[0]-a[0],dy=b[1]-a[1];const l=Math.hypot(dx,dy)||1;dx/=l;dy/=l;
+  const t=i/(N-1),w=(t<.18?w0*(.45+.55*t/.18):w0+(w1-w0)*Math.pow((t-.18)/.82,1.2))/2;L.push([q[i][0]-dy*w,q[i][1]+dx*w]);R.push([q[i][0]+dy*w,q[i][1]-dx*w]);}
+ const pts=L.concat(R.reverse()).map(p=>p.map(f1).join(' '));
+ return `<path d="M${pts.join(' L')} Z" fill="${col}" stroke="${MK.OUT}" stroke-width="1" stroke-linejoin="round"/>`;}
+function mk_leaf(x1,y1,x2,y2,bulge,col){const mx=(x1+x2)/2,my=(y1+y2)/2,dx=x2-x1,dy=y2-y1,l=Math.hypot(dx,dy),nx=-dy/l,ny=dx/l,b=bulge*l;
+ return `<path d="M${f1(x1)} ${f1(y1)} Q ${f1(mx+nx*b)} ${f1(my+ny*b)} ${f1(x2)} ${f1(y2)} Q ${f1(mx-nx*b*.35)} ${f1(my-ny*b*.35)} ${f1(x1)} ${f1(y1)} Z" fill="${col}" stroke="${MK.OUT}" stroke-width="1" stroke-linejoin="round"/>`;}
+// 唐草の半分（x>0側・渦は左回り）。原点＝縁の中央、+y＝内側
 function mk_palmHalf(){let s='';
- // 葉（紺）: 渦の内側
- s+=mk_fill('M8 30 C 14 18, 30 16, 34 26 C 37 34, 30 40, 22 38 C 15 36, 10 36, 8 30 Z',MK.NAVY);
- // 大きな渦（象牙）: 茎のそばから外へ回り込み、縁側で巻く
- s+=mk_band('M5 42 C 10 47, 22 50, 32 46 C 44 41, 46 26, 38 16 C 31 8, 19 9, 15 17 C 12 23, 16 29, 21 27',6.5)+`<circle cx="21" cy="26" r="4.6" fill="${MK.IV}" stroke="${MK.OUT}" stroke-width="1.5"/>`;
+ s+=mk_leaf(23,37,37,21,.42,MK.NAVY);
+ s+=mk_ribbon([[2,45],[16,47],[31,43],[40,32],[40,19],[31,11],[21,13],[18,21],[23,26]],6.4,.6,MK.IV);
  // 黄楊の三つ葉
- s+=mk_fill('M44 34 c4-5 10-4 10 1 c5 0 7 6 2 8 c2 5-4 8-7 4 c-4 2-8-2-6-6 c-4-3-1-8 1-7z',MK.TAN);
- // 外側の小さな渦と紺の葉
- s+=mk_fill('M58 12 C 63 4, 76 4, 80 10 C 74 9, 66 12, 62 18 Z',MK.NAVY);
- s+=mk_band('M70 22 C 74 14, 86 12, 92 18 C 96 22, 94 28, 89 27',4.5)+`<circle cx="89" cy="26.5" r="3.2" fill="${MK.IV}" stroke="${MK.OUT}" stroke-width="1.2"/>`;
- s+=mk_fill('M84 6 c3-3 8-2 9 2 c-3 0-6 1-8 3z',MK.GRN);
+ s+=mk_leaf(45,36,53,29,.38,MK.TAN)+mk_leaf(45,36,56,38,.38,MK.TAN)+mk_leaf(45,36,49,46,.38,MK.TAN);
+ s+=mk_leaf(47,11,68,6,.3,MK.NAVY);
+ s+=mk_ribbon([[58,30],[63,20],[73,14],[84,15],[89,21],[86,26],[81,25]],4.4,.5,MK.IV);
+ s+=mk_leaf(86,8,98,5,.35,MK.GRN);
  return s;}
 function mk_heart(cx,cy,r){// 先端が +y
- const d=`M${f1(cx)} ${f1(cy+r)} C ${f1(cx-r*.2)} ${f1(cy+r*.55)}, ${f1(cx-r*1.05)} ${f1(cy+r*.15)}, ${f1(cx-r*.95)} ${f1(cy-r*.4)} C ${f1(cx-r*.85)} ${f1(cy-r*.95)}, ${f1(cx-r*.15)} ${f1(cy-r*.95)}, ${f1(cx)} ${f1(cy-r*.45)} C ${f1(cx+r*.15)} ${f1(cy-r*.95)}, ${f1(cx+r*.85)} ${f1(cy-r*.95)}, ${f1(cx+r*.95)} ${f1(cy-r*.4)} C ${f1(cx+r*1.05)} ${f1(cy+r*.15)}, ${f1(cx+r*.2)} ${f1(cy+r*.55)}, ${f1(cx)} ${f1(cy+r)} Z`;
- return `<path d="${d}" fill="${MK.IV}" stroke="${MK.OUT}" stroke-width="1.8"/>`+`<path d="${d}" transform="translate(${f1(cx)} ${f1(cy)}) scale(.55) translate(${f1(-cx)} ${f1(-cy)})" fill="${MK.NAVY}"/>`;}
+ const d=`M${f1(cx)} ${f1(cy+r)} C ${f1(cx-r*.12)} ${f1(cy+r*.6)}, ${f1(cx-r*1.0)} ${f1(cy+r*.05)}, ${f1(cx-r*.95)} ${f1(cy-r*.4)} C ${f1(cx-r*.85)} ${f1(cy-r*.95)}, ${f1(cx-r*.15)} ${f1(cy-r*.95)}, ${f1(cx)} ${f1(cy-r*.45)} C ${f1(cx+r*.15)} ${f1(cy-r*.95)}, ${f1(cx+r*.85)} ${f1(cy-r*.95)}, ${f1(cx+r*.95)} ${f1(cy-r*.4)} C ${f1(cx+r*1.0)} ${f1(cy+r*.05)}, ${f1(cx+r*.12)} ${f1(cy+r*.6)}, ${f1(cx)} ${f1(cy+r)} Z`;
+ return `<path d="${d}" fill="${MK.IV}" stroke="${MK.OUT}" stroke-width="1.1"/>`+`<path d="${d}" transform="translate(${f1(cx)} ${f1(cy)}) scale(.55) translate(${f1(-cx)} ${f1(-cy)})" fill="${MK.NAVY}"/>`;}
 // 唐草文（左右対称）。stemTo: 茎を伸ばす深さ（枠まで）
 function mk_palmette(stemTo){let s='';
- s+=`<line x1="0" y1="56" x2="0" y2="${stemTo}" stroke="${MK.OUT}" stroke-width="4.6"/><line x1="0" y1="56" x2="0" y2="${stemTo}" stroke="${MK.IV}" stroke-width="2.4"/>`;
- s+=mk_palmHalf()+`<g transform="scale(-1 1)">${mk_palmHalf()}</g>`;
+ s+=`<line x1="0" y1="22" x2="0" y2="52" stroke="${MK.OUT}" stroke-width="3.6"/><line x1="0" y1="22" x2="0" y2="52" stroke="${MK.IV}" stroke-width="1.8"/>`;s+=`<line x1="0" y1="56" x2="0" y2="${stemTo}" stroke="${MK.OUT}" stroke-width="4.6"/><line x1="0" y1="56" x2="0" y2="${stemTo}" stroke="${MK.IV}" stroke-width="2.4"/>`;
+ s+=mk_palmHalf()+`<g transform="rotate(180 0 27)">${mk_palmHalf()}</g>`;
  // 中心：小さな芽と朱の点、紺のしずく
  s+=mk_fill('M0 2 C 6 6, 7 16, 0 24 C -7 16, -6 6, 0 2 Z',MK.TAN)+`<circle cx="0" cy="12" r="2.6" fill="${MK.RED}"/>`;
  s+=mk_fill('M0 28 C 4 33, 4 40, 0 46 C -4 40, -4 33, 0 28 Z',MK.NAVY);
  s+=mk_heart(0,62,11);
  return s;}
 // 矢羽根文の帯：長さ len、幅 w、x方向に並ぶ
-function mk_herring(len,w,ph){const u=w*.78,cols=['#d8c79c','#3b4058','#a9854c','#5d7f6c','#3b4058','#a9854c'];let s=`<rect x="0" y="0" width="${f1(len)}" height="${f1(w)}" fill="#3a2416"/>`;
+function mk_herring(len,w,ph){const u=w*.78,cols=['#c9b88f','#3a3c4c','#9c7c4c','#5a7466','#3a3c4c','#9c7c4c'];let s=`<rect x="0" y="0" width="${f1(len)}" height="${f1(w)}" fill="#3a2416"/>`;
  const n=Math.ceil(len/u)+1;for(let i=-1;i<n;i++){const x=i*u+(ph||0),c=cols[((i%6)+6)%6],h=w/2;
-  s+=`<polygon points="${f1(x)},0 ${f1(x+u*.55)},0 ${f1(x+u*1.05)},${f1(h)} ${f1(x+u*.5)},${f1(h)}" fill="${c}" opacity=".78"/><polygon points="${f1(x+u*.5)},${f1(h)} ${f1(x+u*1.05)},${f1(h)} ${f1(x+u*.55)},${f1(w)} ${f1(x)},${f1(w)}" fill="${c}" opacity=".6"/>`;}
+  s+=`<polygon points="${f1(x)},0 ${f1(x+u*.55)},0 ${f1(x+u*1.05)},${f1(h)} ${f1(x+u*.5)},${f1(h)}" fill="${c}" opacity=".55"/><polygon points="${f1(x+u*.5)},${f1(h)} ${f1(x+u*1.05)},${f1(h)} ${f1(x+u*.55)},${f1(w)} ${f1(x)},${f1(w)}" fill="${c}" opacity=".42"/>`;}
  return `<g><clipPath id="hc${len|0}${w|0}"><rect width="${f1(len)}" height="${f1(w)}"/></clipPath><g clip-path="url(#hc${len|0}${w|0})">${s}</g><rect x="0" y="0" width="${f1(len)}" height="${f1(w)}" fill="none" stroke="${MK.IVs}" stroke-width="2"/></g>`;}
 // 沈香の木目：領域ごとに向きを変えた薄板
 function mk_veneer(id,x,y,w,h,vertical,seed){const r=mk_mkRng(seed*977+3);let g='',f='';const L=vertical?h:w,W=vertical?w:h;
  const P=(p,a,b,c)=>vertical?`M${f1(x+p)} ${y-5} C ${f1(x+p+a)} ${f1(y+L*.3)}, ${f1(x+p+b)} ${f1(y+L*.7)}, ${f1(x+p+c)} ${y+h+5}`:`M${x-5} ${f1(y+p)} C ${f1(x+L*.3)} ${f1(y+p+a)}, ${f1(x+L*.7)} ${f1(y+p+b)}, ${x+w+5} ${f1(y+p+c)}`;
  // 杢（太くぼかした濃淡の筋）
- for(let i=0;i<7;i++){const p=r()*W,a=(r()-.5)*W*.9,b=(r()-.5)*W*.9,c=(r()-.5)*W*.5;f+=`<path d="${P(p,a,b,c)}" stroke="${r()<.65?'#1e0f07':'#a0714a'}" stroke-width="${f1(W*(.08+r()*.22))}" fill="none" opacity="${(.22+r()*.3).toFixed(2)}"/>`;}
+ for(let i=0;i<7;i++){const p=r()*W,a=(r()-.5)*W*.9,b=(r()-.5)*W*.9,c=(r()-.5)*W*.5;f+=`<path d="${P(p,a,b,c)}" stroke="${r()<.65?'#1e0f07':'#a0714a'}" stroke-width="${f1(W*(.08+r()*.22))}" fill="none" opacity="${(.07+r()*.1).toFixed(2)}"/>`;}
  // 細い木目
- for(let i=0;i<46;i++){const p=r()*W,a=(r()-.5)*W*.1,b=(r()-.5)*W*.1,c=(r()-.5)*W*.06;g+=`<path d="${P(p,a,b,c)}" stroke="${r()<.7?'#26140a':'#b07e55'}" stroke-width="${(.4+r()*1.2).toFixed(2)}" fill="none" opacity="${(.1+r()*.2).toFixed(3)}"/>`;}
- const base=['#6b4830','#5e3e29','#73503a','#634330','#583a27'][seed%5];
+ for(let i=0;i<46;i++){const p=r()*W,a=(r()-.5)*W*.1,b=(r()-.5)*W*.1,c=(r()-.5)*W*.06;g+=`<path d="${P(p,a,b,c)}" stroke="${r()<.7?'#26140a':'#b07e55'}" stroke-width="${(.4+r()*1.2).toFixed(2)}" fill="none" opacity="${(.05+r()*.08).toFixed(3)}"/>`;}
+ const base=['#5f4130','#5c3f2e','#614332','#5d402f','#5a3e2d'][seed%5];
  return `<clipPath id="${id}"><rect x="${x}" y="${y}" width="${w}" height="${h}"/></clipPath><g clip-path="url(#${id})"><rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${base}"/><g filter="url(#mkBlur)">${f}</g>${g}</g>`;}
 function boardMokuga2(){let s='<defs><filter id="mkBlur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="9"/></filter><filter id="mkSh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="0" dy="1.2" stdDeviation="1.2" flood-color="#000" flood-opacity=".45"/></filter></defs>';
  s+='<rect width="1500" height="1000" fill="#3a2416"/>';
@@ -818,17 +827,17 @@ function boardMokuga2(){let s='<defs><filter id="mkBlur" x="-20%" y="-20%" width
  s+=H(0,0,1500,19,0)+H(1500,1000,1500,19,180)+H(0,1000,1000,19,-90)+H(1500,0,1000,19,90);
  s+=H(119,119,1262,19,0)+H(1381,881,1262,19,180)+H(119,881,762,19,-90)+H(1381,119,762,19,90);
  // 唐草：外周の入口（上下は2・4番目、左右は中央）、外周の四隅、内側の四隅
- const P=(x,y,rot,sc,stem)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})" filter="url(#mkSh)">${mk_palmette(stem)}</g>`;
- const sc=1.05,depth=100/sc;
+ const P=(x,y,rot,sc,stem)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})" opacity=".9">${mk_palmette(stem)}</g>`;
+ const sc=.98,depth=100/sc;
  s+=P(505,19,0,sc,depth)+P(995,19,0,sc,depth)+P(505,981,180,sc,depth)+P(995,981,180,sc,depth)+P(19,500,-90,sc,depth)+P(1481,500,90,sc,depth);
- const C=(x,y,sx,sy,sc,diag)=>`<g transform="translate(${x} ${y}) scale(${sx*sc} ${sy*sc})" filter="url(#mkSh)">${mk_cornerPalm(sc,diag)}</g>`;
- s+=C(19,19,1,1,.95,105)+C(1481,19,-1,1,.95,105)+C(19,981,1,-1,.95,105)+C(1481,981,-1,-1,.95,105);
- s+=C(138,139,1,1,.95,0)+C(1363,139,-1,1,.95,0)+C(138,861,1,-1,.95,0)+C(1363,861,-1,-1,.95,0);
+ const C=(x,y,rot,sc,diag)=>`<g transform="translate(${x} ${y}) rotate(${rot}) scale(${sc})" opacity=".9">${mk_cornerPalm(sc,diag)}</g>`;
+ s+=C(19,19,0,.95,105)+C(1481,19,90,.95,105)+C(1481,981,180,.95,105)+C(19,981,-90,.95,105);
+ s+=C(138,139,0,.9,0)+C(1363,139,90,.9,0)+C(1363,861,180,.9,0)+C(138,861,-90,.9,0);
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${s}</svg>`;}
 function mk_cornerPalm(sc,diag){let s='';const half=mk_palmHalf();
- s+=`<g transform="translate(6 0)">${half}</g><g transform="matrix(0 1 1 0 0 6)">${half}</g>`;
- const hd=56;s+=`<line x1="${hd+8}" y1="${hd+8}" x2="${diag}" y2="${diag}" stroke="${MK.OUT}" stroke-width="4.6"/><line x1="${hd+8}" y1="${hd+8}" x2="${diag}" y2="${diag}" stroke="${MK.IV}" stroke-width="2.4"/>`;
- s+=mk_fill('M4 4 C 14 8, 22 16, 26 26 C 16 22, 8 14, 4 4 Z',MK.TAN)+`<g transform="translate(${hd} ${hd}) rotate(-45)">${mk_heart(0,0,11)}</g>`;return s;}
+ s+=`<g transform="translate(30 0) scale(.72)">${half}</g><g transform="translate(40 30) rotate(90) scale(.72)">${half}</g>`;
+ const hd=58;if(diag>hd)s+=`<line x1="${hd+7}" y1="${hd+7}" x2="${diag}" y2="${diag}" stroke="${MK.OUT}" stroke-width="4"/><line x1="${hd+7}" y1="${hd+7}" x2="${diag}" y2="${diag}" stroke="${MK.IV}" stroke-width="2.2"/>`;
+ s+=mk_leaf(4,4,22,22,.3,MK.TAN)+`<circle cx="13" cy="13" r="2" fill="${MK.RED}"/>`+`<line x1="24" y1="24" x2="${hd-7}" y2="${hd-7}" stroke="${MK.OUT}" stroke-width="3.6"/><line x1="24" y1="24" x2="${hd-7}" y2="${hd-7}" stroke="${MK.IV}" stroke-width="1.8"/>`+`<g transform="translate(${hd} ${hd}) rotate(-45)">${mk_heart(0,0,10)}</g>`;return s;}
 function boardSVGMokuga(){return boardMokuga2();}
 // ミニマル：線と面だけ。入＝外周の入口マス内の黒い三角、出＝内周の四隅マス内の白抜き三角
 function boardSVGMinimal(){const P=1/PXK,K='#1a1a1a';let s='<rect width="1500" height="1000" fill="#f3f3f1"/><rect x="138" y="139" width="1225" height="722" fill="#ffffff"/>';
