@@ -152,6 +152,39 @@ html[data-skin=minimal] summary,html[data-skin=minimal] .sheet h3{color:#1a1a1a}
 html[data-skin=minimal] .sheet h2{color:#1a1a1a}
 html[data-skin=minimal] #log div:first-child{color:#1a1a1a}
 html[data-skin=minimal] td{border-color:#e3e3e3}
+html[data-skin=mokuga]{color-scheme:light;--bg:#e9e1d5;--panel:#f8f5ef;--line:#d8cdbd;--ink:#1f140c;--muted:#8a7d6c;--gold:#1f140c;--ivory:#f8f5ef;--red:#1f140c;--serif:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
+html[data-skin=mokuga],html[data-skin=mokuga] body{background:#e9e1d5}
+html[data-skin=mokuga] h1{color:#1f140c;font-weight:600;letter-spacing:.08em;font-family:"Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif}
+html[data-skin=mokuga] h1 small{color:#6b6b6b;letter-spacing:.08em}
+html[data-skin=mokuga] #board{border-radius:10px;box-shadow:0 0 0 1px #d8cdbd}
+html[data-skin=mokuga] .tb,html[data-skin=mokuga] .sub,html[data-skin=mokuga] .tog,html[data-skin=mokuga] .res{background:#fff;border-color:#d8cdbd;color:#1f140c}
+html[data-skin=mokuga] .tog.on{border-color:#1f140c;color:#1f140c;background:#1f140c0a}
+html[data-skin=mokuga] .pl{background:#fff;border-color:#d8cdbd;box-shadow:none}
+html[data-skin=mokuga] .pl.on{border-color:#1f140c;box-shadow:inset 0 0 0 1px #1f140c}
+html[data-skin=mokuga] .c0{background:radial-gradient(circle at 35% 30%,#fff,#eee 45%,#bdbdbd 85%,#8d8d8d);border:0;box-shadow:0 2px 4px #0003}
+html[data-skin=mokuga] .c1{background:radial-gradient(circle at 35% 30%,#b9f5d6,#3cc488 40%,#12784e 85%,#0a4f33);border:0;box-shadow:0 2px 5px #2fd08a66}
+html[data-skin=mokuga] .st b,html[data-skin=mokuga] .res b{font-family:-apple-system,"Hiragino Sans",sans-serif;font-weight:700}
+html[data-skin=mokuga] .st .sc b{color:#1f140c}html[data-skin=mokuga] .st .sc.hot b{color:#1f140c}
+html[data-skin=mokuga] .res.can{border-color:#a8761f;box-shadow:0 0 0 2px #a8761f44}
+html[data-skin=mokuga] .res.sel{background:#a8761f;border-color:#a8761f;color:#fff}
+html[data-skin=mokuga] .go{background:#1f140c;color:#fff;box-shadow:none;border-radius:10px}
+html[data-skin=mokuga] .die{background:#fff;box-shadow:0 0 0 1px #1f140c}
+html[data-skin=mokuga] .die i{background:#1f140c}html[data-skin=mokuga] .die.p1 i.v{background:#1f140c}
+html[data-skin=mokuga] #cen .cc{background:#fff;border-color:#d8cdbd;color:#6b6b6b}
+html[data-skin=mokuga] #cen .cc.w{background:#fff;color:#1f140c;border-color:#1f140c}
+html[data-skin=mokuga] #cen .cc.b{background:#1f140c;color:#fff;border-color:#1f140c}
+html[data-skin=mokuga] #warn{background:#f5f5f5;border-color:#1f140c;color:#1f140c}
+html[data-skin=mokuga] #choice{background:#f5f5f5;border-color:#1f140c44}
+html[data-skin=mokuga] #choice .opt-b{border-color:#a8761f;background:#fff;color:#a8761f}
+html[data-skin=mokuga] #edit{background:#f5f5f5;border-color:#bdbdbd}
+html[data-skin=mokuga] .modal{background:#0006}
+html[data-skin=mokuga] .sheet{background:#fff;border-color:#d8cdbd}
+html[data-skin=mokuga] .fg select,html[data-skin=mokuga] .fg input,html[data-skin=mokuga] textarea{background:#fafafa;border-color:#d8cdbd;color:#1f140c}
+html[data-skin=mokuga] summary,html[data-skin=mokuga] .sheet h3{color:#1f140c}
+html[data-skin=mokuga] .sheet h2{color:#1f140c}
+html[data-skin=mokuga] #log div:first-child{color:#1f140c}
+html[data-skin=mokuga] td{border-color:#d8cdbd}
+html[data-skin=mokuga] #board{border-radius:4px;box-shadow:0 0 0 1px #d8cdbd,0 6px 18px #3a1a0c33}
 html[data-skin=mono]{color-scheme:light;--bg:#ffffff;--panel:#ffffff;--line:#e3e3e3;--ink:#1a1a1a;--muted:#6b6b6b;--gold:#1a1a1a;--ivory:#ffffff;--red:#1a1a1a;--serif:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif}
 html[data-skin=mono],html[data-skin=mono] body{background:#ffffff}
 html[data-skin=mono] h1{color:#1a1a1a;font-weight:700;letter-spacing:.02em}
@@ -538,7 +571,7 @@ function summarize(st){const n=st.games||1,ts=st.turns.slice().sort((a,b)=>a-b),
   finalControlAvg:{white:+(st.finalCtrl[0]/n).toFixed(2),black:+(st.finalCtrl[1]/n).toFixed(2)}};}
 
 // ===== 画面・操作 =====
-const NAMES=['白','黒'];const NAMES_BY_SKIN={ruri:['浅緑','緑']};
+const NAMES=['白','黒'];const NAMES_BY_SKIN={ruri:['浅緑','緑'],mokuga:['白','緑']};
 const $=id=>document.getElementById(id);
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const KEY='jinko-sugoroku-v32';
@@ -559,6 +592,9 @@ const SKINS={
  mono:{real:true,reach:'#1a1a1a',acc:'#1f9077',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#1f9077',last:'#9a9a9a',sel:'#1f9077',edit:'#16a34a',
   ptext:['#1a1a1a','#ffffff'],pstroke:['#1a1a1a','#ffffff'],
   pw:[['0','#ffffff'],['1','#ffffff']],pb:[['0','#1a1a1a'],['1','#1a1a1a']]},
+ mokuga:{real:true,glass:true,reach:'#f4ead6',acc:'#e6c36a',acc2:'#f4ead6',ink:'#2a160c',inkA:'#2a160ccc',path:'#e6c36a',last:'#c9b48a',sel:'#f6e2a0',edit:'#7fd1a8',
+  ptext:['#2a160c','#ffffff'],pstroke:['#9a9a9a','#0b5a3c'],glow:['#120401','#2fd08a'],glowOp:[[.3,.35],[.3,.5]],
+  pw:[['0','#ffffff',.98],['.45','#f1f1f1',.96],['.85','#c9c9c9',.97],['1','#8d8d8d',1]],pb:[['0','#b9f5d6',.97],['.4','#3cc488',.96],['.85','#12784e',.98],['1','#0a4f33',1]]},
  minimal:{reach:'#1a1a1a',acc:'#1f9077',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#1f9077',last:'#9a9a9a',sel:'#1f9077',edit:'#16a34a',
   ptext:['#1a1a1a','#ffffff'],pstroke:['#1a1a1a','#ffffff'],
   pw:[['0','#ffffff'],['1','#ffffff']],pb:[['0','#1a1a1a'],['1','#1a1a1a']]},
@@ -707,6 +743,38 @@ function boardSVGModern(){const P=1/PXK;let s='';
  const cV='<path d="M6.5 56 L10 62 L13.5 56" fill="none" stroke="#b8a07c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>';
  const defs=`<defs>${mf('mfR',120,20,cH)}${mf('mfL',120,20,`<g transform="translate(120,0) scale(-1,1)">${cH}</g>`)}${mf('mfD',20,120,cV)}${mf('mfU',20,120,`<g transform="translate(0,120) scale(1,-1)">${cV}</g>`)}</defs>`;
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${defs}<rect width="1500" height="1000" fill="#e9e2d6"/>${s}</svg>`;}
+// 木画：紫檀の地に象牙の界線、入口と四隅に花形の木画、駒は瑠璃玉
+function rosette(cx,cy,R){const D='#2b130a';let s=`<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)})">`;
+ s+=`<circle r="${R*1.02}" fill="#2b130a" opacity=".35"/>`;
+ for(let i=0;i<12;i++){const a=i*30;s+=`<ellipse cx="0" cy="${-R*.66}" rx="${R*.2}" ry="${R*.34}" transform="rotate(${a})" fill="#c99540" stroke="${D}" stroke-width="${R*.045}"/>`;}
+ for(let i=0;i<12;i++){const a=i*30+15;s+=`<ellipse cx="0" cy="${-R*.74}" rx="${R*.09}" ry="${R*.2}" transform="rotate(${a})" fill="#a9dcc5" stroke="${D}" stroke-width="${R*.03}"/>`;}
+ for(let i=0;i<6;i++){const a=i*60;s+=`<ellipse cx="0" cy="${-R*.34}" rx="${R*.2}" ry="${R*.3}" transform="rotate(${a})" fill="#f5efe2" stroke="${D}" stroke-width="${R*.04}"/>`;}
+ for(let i=0;i<6;i++){const a=i*60+30;s+=`<circle cx="0" cy="${-R*.42}" r="${R*.06}" fill="#a9dcc5" transform="rotate(${a})"/>`;}
+ s+=`<circle r="${R*.17}" fill="#f5efe2" stroke="${D}" stroke-width="${R*.04}"/><circle r="${R*.08}" fill="${D}"/></g>`;return s;}
+function boardSVGMokuga(){const P=1/PXK,IV='#e8dbbd';let s='<defs><linearGradient id="mkW" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4f1d12"/><stop offset=".5" stop-color="#43170e"/><stop offset="1" stop-color="#3a130b"/></linearGradient></defs>';
+ s+='<rect width="1500" height="1000" fill="#6a2f1b"/><rect x="8" y="8" width="1484" height="984" fill="url(#mkW)"/>';
+ // 木目：細い横筋を重ねる（決まった乱数なので毎回同じ）
+ const rg=mulberry32(7);let g='';for(let i=0;i<170;i++){const y=8+rg()*984,a=(rg()-.5)*10,b=(rg()-.5)*10,w=(.6+rg()*1.6).toFixed(2),o=(.05+rg()*.12).toFixed(3),c=rg()<.55?'#1c0703':'#7a3520';
+  g+=`<path d="M8 ${y.toFixed(1)} C 400 ${(y+a).toFixed(1)} 1100 ${(y+b).toFixed(1)} 1492 ${(y+a*.5).toFixed(1)}" stroke="${c}" stroke-width="${w}" fill="none" opacity="${o}"/>`;}
+ s+=`<g>${g}</g>`;
+ s+='<rect x="19" y="19" width="1462" height="962" fill="none" stroke="#1a0603" stroke-width="5" opacity=".55"/>';
+ s+='<rect x="8" y="8" width="1484" height="984" fill="none" stroke="#c99540" stroke-width="2" opacity=".55"/>';
+ // 象牙の界線
+ const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;let o='';
+ for(const x of[383,627,873,1118])o+=L(x,139,x,861);for(const y of[380,620])o+=L(138,y,1363,y);
+ for(const x of[138,383,627,873,1118,1363])o+=L(x,19,x,139)+L(x,861,x,981);
+ for(const y of[380,620])o+=L(19,y,138,y)+L(1363,y,1481,y);
+ o+=L(19,19,138,139)+L(1481,19,1363,139)+L(19,981,138,861)+L(1481,981,1363,861);
+ s+=`<g stroke="${IV}" stroke-width="3" opacity=".72" stroke-linecap="round">${o}</g>`;
+ s+=`<rect x="138" y="139" width="1225" height="722" fill="none" stroke="${IV}" stroke-width="3.5" opacity=".85"/><rect x="128" y="129" width="1245" height="742" fill="none" stroke="${IV}" stroke-width="1.6" opacity=".55"/>`;
+ // 入口：花形の木画と、内側を向く小さな象牙の三角
+ const tri=(cx,cy,dx,dy)=>{const w=26,h=16,px=-dy,py=dx;const pt=[[cx+dx*h/2,cy+dy*h/2],[cx-dx*h/2+px*w/2,cy-dy*h/2+py*w/2],[cx-dx*h/2-px*w/2,cy-dy*h/2-py*w/2]].map(p=>p.map(v=>v.toFixed(1)).join(',')).join(' ');return `<polygon points="${pt}" fill="${IV}" opacity=".9"/>`;};
+ for(let e=0;e<20;e++){if(!isEntrance(e))continue;const n=CELLS[e].name;if(Object.values(EXITS).includes(n))continue;const[x,y]=xy(e).map(v=>v*P);
+  if(y<200){s+=rosette(x,72,40)+tri(x,124,0,1);}else if(y>800){s+=rosette(x,928,40)+tri(x,876,0,-1);}else if(x<200){s+=rosette(72,y,40)+tri(124,y,1,0);}else{s+=rosette(1428,y,40)+tri(1376,y,-1,0);}}
+ for(const[cx,cy]of[[74,74],[1426,74],[74,926],[1426,926]])s+=rosette(cx,cy,38);
+ // 出口：内側の四隅に小さな花形
+ for(const[cx,cy]of[[172,173],[1329,173],[172,827],[1329,827]])s+=rosette(cx,cy,22);
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${s}</svg>`;}
 // ミニマル：線と面だけ。入＝外周の入口マス内の黒い三角、出＝内周の四隅マス内の白抜き三角
 function boardSVGMinimal(){const P=1/PXK,K='#1a1a1a';let s='<rect width="1500" height="1000" fill="#f3f3f1"/><rect x="138" y="139" width="1225" height="722" fill="#ffffff"/>';
  const L=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>`;let g='';
@@ -727,7 +795,7 @@ function boardSVGMinimal(){const P=1/PXK,K='#1a1a1a';let s='<rect width="1500" h
   s+=tri(cx-dx*20,cy-dy*20,dx,dy,true)+tri(cx+dx*20,cy+dy*20,-dx,-dy,false);}
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1500 1000" width="1500" height="1000">${s}</svg>`;}
 const BOARD_URLS={};
-function buildStatic(){if(!BOARD_URLS[SKIN]){const svg=SKIN==='cyber'?boardSVGCyber():SKIN==='modern'?boardSVGModern():(SKIN==='minimal'||SKIN==='ruri'||SKIN==='mono')?boardSVGMinimal():boardSVG();try{BOARD_URLS[SKIN]=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));}catch(e){BOARD_URLS[SKIN]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}}
+function buildStatic(){if(!BOARD_URLS[SKIN]){const svg=SKIN==='cyber'?boardSVGCyber():SKIN==='modern'?boardSVGModern():SKIN==='mokuga'?boardSVGMokuga():(SKIN==='minimal'||SKIN==='ruri'||SKIN==='mono')?boardSVGMinimal():boardSVG();try{BOARD_URLS[SKIN]=URL.createObjectURL(new Blob([svg],{type:'image/svg+xml'}));}catch(e){BOARD_URLS[SKIN]='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);}}
  const BOARD_URL=BOARD_URLS[SKIN];const grad=(id,st)=>`<radialGradient id="${id}" cx=".4" cy=".38" r=".7">${st.map(([o,c,op])=>`<stop offset="${o}" stop-color="${c}"${op!=null?` stop-opacity="${op}"`:''}/>`).join('')}</radialGradient>`;
  let s=`<defs>${grad('pw',TH.pw)}${grad('pb',TH.pb)}</defs><image href="${BOARD_URL}" x="0" y="0" width="${BW}" height="${BH}" preserveAspectRatio="none"/>`;
  $('stat').innerHTML=s;}
@@ -743,7 +811,7 @@ function glassLayout(n,bw,bh){let best=null;for(let c=1;c<=n;c++){const rows=Mat
 function glassPieces(x,y,o,pts,op){const gl=TH.glow[o],st=TH.pstroke[o],f=o===0?'url(#pw)':'url(#pb)';let a='',b='';
  for(const[dx,dy]of pts){const px=x+dx,py=y+dy;
   // 透過光：光が駒を通って盤に落ちる色の影（下側）
-  a+=`<ellipse cx="${px+GR*.1}" cy="${py+GR*1.05}" rx="${GR*1.05}" ry="${GR*.62}" fill="${gl}" opacity=".28"/><ellipse cx="${px+GR*.05}" cy="${py+GR*1.1}" rx="${GR*.6}" ry="${GR*.32}" fill="${gl}" opacity=".6"/>`;
+  const go=(TH.glowOp&&TH.glowOp[o])||[.28,.6];a+=`<ellipse cx="${px+GR*.1}" cy="${py+GR*1.05}" rx="${GR*1.05}" ry="${GR*.62}" fill="${gl}" opacity="${go[0]}"/><ellipse cx="${px+GR*.05}" cy="${py+GR*1.1}" rx="${GR*.6}" ry="${GR*.32}" fill="${gl}" opacity="${go[1]}"/>`;
   // 本体：半透明で盤の線が透ける。縁が濃く、中心が明るい
   b+=`<circle cx="${px}" cy="${py}" r="${GR}" fill="${f}"/><circle cx="${px}" cy="${py}" r="${GR-.35}" fill="none" stroke="${st}" stroke-width=".7" opacity=".85"/>`
    +`<ellipse cx="${px-GR*.38}" cy="${py-GR*.42}" rx="${GR*.3}" ry="${GR*.17}" transform="rotate(-38 ${px-GR*.38} ${py-GR*.42})" fill="#fff" opacity=".85"/>`
@@ -1007,7 +1075,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(
 
 // ---- 設定フォーム ----
 const FORM=[
- ['skin','意匠',[['minimal','ミニマル（既定）'],['mono','白黒駒・実寸（ミニマル盤）'],['ruri','瑠璃駒・実寸（ミニマル盤）'],['modern','シンプル・モダン'],['cyber','サイバーパンク'],['shoso','正倉院（実物の意匠）']],'wide'],
+ ['skin','意匠',[['minimal','ミニマル（既定）'],['mokuga','木画（紫檀と瑠璃玉）'],['mono','白黒駒・実寸（ミニマル盤）'],['ruri','瑠璃駒・実寸（ミニマル盤）'],['modern','シンプル・モダン'],['cyber','サイバーパンク']],'wide'],
  ['cnt','枚数の数字（実寸の駒）',[['off','表示しない'],['front','粒の前面'],['below','粒の下']]],
  ['mode','対戦モード',[['cpuR','人間対CPU（白か黒かはランダム）'],['pvp','人間対人間'],['cpu0','人間（白）対CPU'],['cpu1','人間（黒）対CPU'],['cvc','CPU対CPU']],'wide'],
  ['cpuW','白CPUの戦術',Object.entries(STRATS)],['cpuB','黒CPUの戦術',Object.entries(STRATS)],
