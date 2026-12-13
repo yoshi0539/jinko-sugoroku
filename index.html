@@ -353,7 +353,7 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 <h3>侵入経路</h3><ul><li>経路は固定で途中で曲がれない。先頭から判定：空き→停止／相手1→切って停止／自分1→重なるか飛び越えるか選択／自分2以上・相手2以上→飛び越える。停止できる場所がなければ入口に留まる。</li>
 <li>C2へは左右の横断経路（O9・O19）だけで到達。Cは最大2駒で、置いた駒は動かせない。</li></ul>
 <h3>捕獲と復帰</h3><ul><li>切られた駒は控えへ。復帰先は自陣角（白：I1/I11、黒：I5/I7）。相手駒のある角へは復帰不可。</li><li>相手陣の角を自駒で占めているときは、そこにも復帰できる（設定で無効にできる）。</li><li>既定では賽を振る前に復帰する。控え1個なら復帰して賽は1個だけ振る。控え2個以上なら2個復帰して、その手番は賽なし。両方の角が塞がれていれば、普通に賽2個を振る。</li><li>設定で「賽を振った後に出目を1個使って復帰」にも切り替え可能。</li></ul>
-<h3>自陣の両隅</h3><ul><li>自陣の両隅（白：I1/I11、黒：I5/I7）がどちらも相手駒に取られた状態で手番を迎えたら、その手番のうちに1か所でも取り返す。取り返せなければ負け。ただし相手陣の角を押さえていれば、そこから復帰できるので負けにならない（設定で「控えがなくても負け」「負けにしない」に変更可）。</li></ul>
+<h3>自陣の両隅</h3><ul><li>自陣の両隅（白：I1/I11、黒：I5/I7）がどちらも相手駒に取られた状態で手番を迎えたら、その手番のうちに1か所でも取り返す。取り返せなければ負け。2つ目の隅を、そこにいた自分の駒を切られて取られたときは、戻す先がないのでその場で負け。ただし相手陣の角を押さえていれば、そこから復帰できるので負けにならない（設定で「控えがなくても負け」「負けにしない」に変更可）。</li></ul>
 <h3>操作</h3><ul><li>光る駒（または控え）をタップ／ドラッグすると、行き先候補と使う賽の目が出ます。入口の候補の上までドラッグすると侵入先が出るので、そこで離せます。</li></ul>
 </div><div class="row" style="margin-top:14px"><button class="go" id="rClose" style="flex:1">閉じる</button></div>
 </div></div>
@@ -423,7 +423,7 @@ const SETUP_NAMES={A:'A案 従来の4山',B:'B案 4山・中央進出抑制',C:'
 
 // ===== 設定（暫定ルールはすべてここ） =====
 const DEFAULTS={pieces:15,dice:2,dbl4:false,setup:'E',win:8,winTiming:'next',outerStack:true,maxI:0,maxC:2,
- jumpOwn1:true,jumpOpp2:true,forceInv:true,corner:'diag',fullPath:'stay',retPriority:true,retTiming:'before',siege:'always',retEnemy:true};
+ jumpOwn1:true,jumpOpp2:true,forceInv:true,corner:'diag',fullPath:'stay',retPriority:true,retTiming:'before',siege:'cut',retEnemy:true};
 let S={...DEFAULTS};
 const pathOf=e=>{const n=CELLS[e].name;const a=PATHS[n]||CORNER_PATHS[S.corner][n];return a?a.map(x=>IDX[x]):null;};
 const EXIT_OF=c=>EXITS[CELLS[c].name]!==undefined?IDX[EXITS[CELLS[c].name]]:-1;
@@ -488,9 +488,14 @@ function moveEvents(b,p,m){const q=1-p,ev={cut:0,ret:m.k==='ret',exit:m.k==='exi
 // 自陣の両隅（復帰地点）がどちらも相手駒に占められている状態
 function besieged(b,p){return RETURN_PTS[p].every(n=>b.own[IDX[n]]===1-p);}
 // 手番の開始時に両隅を取られていて、その手番の終わりにも取り返せていなければ負け（設定 siege）
+// 2つ目の隅を「切られて」取られたら、その場で負け（戻す駒の行き場がないため）。空きマスを取られたときは次の手番で取り返せばよい
+function cutSiege(before,after,mover){if(S.siege!=='cut')return false;const v=1-mover;
+ if(besieged(before,v)||!besieged(after,v))return false;
+ if(S.retEnemy&&RETURN_PTS[mover].some(n=>after.own[IDX[n]]===v))return false;
+ return RETURN_PTS[v].some(n=>before.own[IDX[n]]===v&&after.own[IDX[n]]===mover);}
 function siegeLost(b,p,startBesieged){if(S.siege==='off'||!startBesieged||!besieged(b,p))return false;
  if(S.retEnemy&&RETURN_PTS[1-p].some(n=>b.own[IDX[n]]===p))return false; // 相手陣の角を押さえていれば、そこから復帰できるので負けにしない
- return S.siege==='always'||b.res[p]>0;}
+ return S.siege==='always'||S.siege==='cut'||b.res[p]>0;}
 // 復帰先：自陣の角（相手駒がいない所）＋設定 retEnemy のとき、自駒が占めている相手陣の角
 function returnTargets(b,p){if(b.res[p]<=0)return[];const own=RETURN_PTS[p].map(n=>IDX[n]).filter(c=>b.own[c]!==1-p&&canLand(b,p,c));
  const enemy=S.retEnemy?RETURN_PTS[1-p].map(n=>IDX[n]).filter(c=>b.own[c]===p&&canLand(b,p,c)):[];return own.concat(enemy);}
@@ -517,7 +522,7 @@ function evalSide(b,p,w){let ctrl=0,safe=0,single=0,cen=0;
  for(let c=20;c<NC;c++)if(b.own[c]===p){ctrl++;if(b.cnt[c]>=2)safe++;else single++;if(isC(c))cen+=b.cnt[c]>=2?1.5:1;}
  let s=w[0]*ctrl+w[1]*safe-w[2]*single+w[3]*cen-w[4]*b.res[p];
  if(ctrl>=S.win)s+=40;
- if(S.siege!=='off'&&besieged(b,p))s-=S.siege==='always'||b.res[p]>0?60:25;
+ if(S.siege!=='off'&&besieged(b,p))s-=S.siege!=='reserve'||b.res[p]>0?60:25;
  return s;}
 // 相手の次の手番で切られる見込み：1個だけのマスごとに「賽1個でちょうど届く目の数」から確率を見積もる
 function threatOf(b,q){const k=new Array(NC).fill(0);
@@ -553,7 +558,8 @@ function simGame(rng,strats,maxTurns,mode,st){let b=setupBoard(S.setup),t=0,turn
   for(const m of plan){const ev=moveEvents(b,t,m);st.captures+=ev.cut;if(ev.ret)st.returns++;if(ev.exit)st.exits++;
    if(ev.inv){st.invasions++;st.pathUse[ev.inv]=(st.pathUse[ev.inv]||0)+1;}
    if(ev.cArr>=0){st.cArrive[ev.cArr]++;if(firstC<0)firstC=turn+1;}st.own1Jump+=ev.j1;st.own1Stack+=ev.s1;
-   b=applyMove(b,t,m);}
+   const nb=applyMove(b,t,m);if(cutSiege(b,nb,t)){b=nb;winner=t;st.siegeEnds=(st.siegeEnds||0)+1;break;}b=nb;}
+  if(winner>=0){turn++;break;}
   let occ=0,sing=0;for(let c=20;c<NC;c++)if(b.cnt[c]){occ++;if(b.cnt[c]===1)sing++;}
   if(occ){st.singleSum+=sing/occ;st.singleN++;}
   for(const p of[0,1]){let o=0,i=0,c2=0;for(let c=0;c<NC;c++)if(b.own[c]===p){if(isO(c))o+=b.cnt[c];else if(isI(c))i+=b.cnt[c];else c2+=b.cnt[c];}
@@ -1018,7 +1024,7 @@ const countOn=(b,p)=>{let n=0;for(let c=0;c<NC;c++)if(b.own[c]===p)n+=b.cnt[c];r
 
 // ---- 保存 ----
 function save(){try{localStorage.setItem(KEY,JSON.stringify({G:{...G,legal:undefined},S}));}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.G&&d.G.b&&!d.G.over){S={...DEFAULTS,...d.S};if(!d.S.v33siege){S.siege='always';S.v33siege=1;}G=d.G;G.edit=null;G.paused=false;refreshLegal();return true;}}catch(e){}return false;}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.G&&d.G.b&&!d.G.over){S={...DEFAULTS,...d.S};if(!d.S.v33cut){S.siege='cut';S.v33cut=1;}G=d.G;G.edit=null;G.paused=false;refreshLegal();return true;}}catch(e){}return false;}
 
 // ---- 対局進行 ----
 function newGame(cfg,board,turn){S={...DEFAULTS,...cfg.rules};if(cfg.randomSide)cfg={...cfg,cpuSide:rnd()<.5?0:1};
@@ -1041,7 +1047,8 @@ function commit(m){snapshot();const p=G.turn,q=1-p,before=G.b;const caps=[];if(b
  const to=m.inv>=0?m.cell:m.land;G.last={from:m.from,to};
  let t=`　${m.d}：${m.k==='ret'?'控えから復帰':nm(m.from)+(m.k==='exit'?'から出撃':'')} → ${nm(m.land)}`;if(m.inv>=0)t+=` → 侵入 ${nm(m.cell)}`;
  const cut=G.b.res[q]-before.res[q];if(cut>0)t+=`（${NAMES[q]}を${cut}個切る）`;log(t);
- if(caps.length&&!REDUCE&&speed<3)for(const c of caps)ghost(c,q,before.cnt[c]);}
+ if(caps.length&&!REDUCE&&speed<3)for(const c of caps)ghost(c,q,before.cnt[c]);
+ if(cutSiege(before,G.b,p)){gameOver(p,`${NAMES[q]}が自陣の2つ目の隅を切られて取られた`);}}
 function endTurn(){const P=G.turn;snapshot();
  if(siegeLost(G.b,P,G.siege0)){gameOver(1-P,`${NAMES[P]}が自陣の両隅を取り返せなかった`);return;}
  const ctl=control(G.b,P);
@@ -1050,7 +1057,7 @@ function endTurn(){const P=G.turn;snapshot();
  G.turn=1-P;G.turnNo++;G.rolled=false;G.dice=[];G.used=[];settle(true);startTurn();}
 function gameOver(w,why){G.over=true;log(`決着：${NAMES[w]}の勝ち（${why}）`);$('overTitle').textContent=`${NAMES[w]}の勝ち`;
  $('overTxt').textContent=`${why}。支配数 ${NAMES[0]}${control(G.b,0)}・${NAMES[1]}${control(G.b,1)}／第${G.turnNo}手`;settle(true);$('mOver').classList.remove('hide');}
-function settle(noLegal){busy=false;T.choose=null;T.view=null;T.drag=false;T.hover=null;if(!noLegal)refreshLegal();else{G.legal=G.rolled?legalMoves(G.b,G.turn,remaining()):[];T.srcs=new Set(G.legal.map(m=>m.from));T.selSrc=null;T.cands=null;}render();save();}
+function settle(noLegal){busy=false;T.choose=null;T.view=null;T.drag=false;T.hover=null;if(G.over){G.legal=[];T.srcs=new Set();T.selSrc=null;T.cands=null;render();save();return;}if(!noLegal)refreshLegal();else{G.legal=G.rolled?legalMoves(G.b,G.turn,remaining()):[];T.srcs=new Set(G.legal.map(m=>m.from));T.selSrc=null;T.cands=null;}render();save();}
 function undo(){if(!G.hist.length||busy)return;let s;do{s=JSON.parse(G.hist.pop());}while(G.mode==='cpu'&&s.turn===G.cpuSide&&G.hist.length);
  if(G.mode==='cpu'&&s.turn===G.cpuSide)return;delete s.log;Object.assign(G,s);G.over=false;log('（1手戻しました）');refreshLegal();render();save();}
 
@@ -1073,7 +1080,7 @@ function ghost(c,q,n){const el=document.createElementNS('http://www.w3.org/2000/
 function animateMove(m,mode,cb){if(mode==='none'){cb();return;}const p=G.turn;
  const pts=mode==='inv'?[xy(m.land),...invPts(m)]:[...movePts(m),...invPts(m)];
  if(pts.length<2){cb();return;}const nb=cloneB(G.b);removeFrom(nb,p,m.from);T.view=nb;render();fly(pts,p,26,()=>{T.view=null;cb();});}
-function playMoves(ms,mode,cb){let i=0;const gid=G.gid;const next=()=>{if(G.gid!==gid)return;if(i>=ms.length){cb();return;}const m=ms[i++];animateMove(m,mode,()=>{commit(m);render();setTimeout(next,mode==='none'?0:60/speed);});};next();}
+function playMoves(ms,mode,cb){let i=0;const gid=G.gid;const next=()=>{if(G.gid!==gid)return;if(G.over){busy=false;render();save();return;}if(i>=ms.length){cb();return;}const m=ms[i++];animateMove(m,mode,()=>{commit(m);render();setTimeout(next,mode==='none'?0:60/speed);});};next();}
 function runCand(c,dropped,direct){busy=true;T.pre={b:cloneB(G.b),used:G.used.slice(),log:G.log.slice(),last:G.last,hist:G.hist.length};T.selSrc=null;T.cands=null;T.hover=null;
  if(direct){playMoves([...c.prefix,direct],dropped?'none':'full',()=>settle());return;}
  const multi=c.opts.length>1;
@@ -1155,7 +1162,7 @@ const FORM=[
  ['jumpOpp2','相手2駒以上の飛越し',[['true','可'],['false','不可（経路が止まる）']]],
  ['retPriority','控えの復帰',[['true','優先（必須）'],['false','任意']]],
  ['retEnemy','相手陣の角への復帰',[['true','自駒が占めていれば復帰できる'],['false','できない（自陣の角だけ）']]],
- ['siege','自陣の両隅を取られたとき',[['always','次の手番で取り返せなければ負け（既定）'],['reserve','取り返せず控えがあれば負け'],['off','負けにしない']]],
+ ['siege','自陣の両隅を取られたとき',[['cut','2つ目を切られて取られたら即負け／空きを取られたら次の手番で取り返せなければ負け（既定）'],['always','次の手番で取り返せなければ負け'],['reserve','取り返せず控えがあれば負け'],['off','負けにしない']]],
  ['retTiming','復帰のタイミング',[['before','手番の最初（1個につき賽1個減）'],['after','賽を振った後（出目を1個使う）']]]];
 function buildForm(cfg){$('setForm').innerHTML=FORM.map(([k,l,opts,w])=>`<label class="${w||''}">${l}<select id="f_${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`).join('');
  const r=cfg.rules,vals={skin:SKIN,cnt:CNT,mode:cfg.randomSide?'cpuR':cfg.mode==='cpu'?'cpu'+(1-cfg.cpuSide):cfg.mode,cpuW:cfg.cpu[0]||'balance',cpuB:cfg.cpu[1]||'balance',cpuMode:cfg.cpuMode||'full',...r};
