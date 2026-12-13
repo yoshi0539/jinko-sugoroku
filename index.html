@@ -622,7 +622,7 @@ const SKINS={
  shoso:{acc:'#ffd36b',acc2:'#ff8a3d',ink:'#2a1a0a',inkA:'#2a1a0acc',path:'#f0d08a',last:'#ff9f43',sel:'#ffffff',edit:'#7fb36b',
   ptext:['#3d2a17','#f3ede4'],pstroke:['#000c','#c9b48a'],
   pw:[['0','#fffbf2'],['.55','#eadcb6'],['1','#a88f60']],pb:[['0','#6d6660'],['.45','#231e1b'],['1','#050404']]}};
-const SKIN_OK=['mono','ruri'];let SKIN='mono';try{SKIN=localStorage.getItem('jinko-skin3')||'mono';}catch(e){}
+const SKIN_OK=['mono','ruri','minimal'];let SKIN='mono';try{SKIN=localStorage.getItem('jinko-skin3')||'mono';}catch(e){}
 if(!SKIN_OK.includes(SKIN))SKIN='mono';
 let TH=SKINS[SKIN];const setNames=()=>{const n=NAMES_BY_SKIN[SKIN]||['白','黒'];NAMES[0]=n[0];NAMES[1]=n[1];};setNames();
 function setSkin(k){SKIN=SKIN_OK.includes(k)?k:'mono';TH=SKINS[SKIN];setNames();document.documentElement.dataset.skin=SKIN;try{localStorage.setItem('jinko-skin3',SKIN);}catch(e){}buildStatic();drawPaths();if(G)render();}
@@ -1143,7 +1143,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(
 
 // ---- 設定フォーム ----
 const FORM=[
- ['skin','意匠',[['mono','ミニマル（既定）'],['ruri','ミニマル瑠璃']],'wide'],
+ ['skin','意匠',[['mono','ミニマル（既定）'],['ruri','ミニマル瑠璃'],['minimal','ミニマル集約（駒を1つにまとめて数字で表示）']],'wide'],
  ['cnt','枚数の数字（実寸の駒）',[['off','表示しない'],['front','粒の前面'],['below','粒の下']]],
  ['mode','対戦モード',[['cpuR','人間対CPU（白か黒かはランダム）'],['pvp','人間対人間'],['cpu0','人間（白）対CPU'],['cpu1','人間（黒）対CPU'],['cvc','CPU対CPU']],'wide'],
  ['cpuW','白CPUの戦術',Object.entries(STRATS)],['cpuB','黒CPUの戦術',Object.entries(STRATS)],
