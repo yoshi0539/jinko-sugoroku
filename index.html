@@ -353,7 +353,7 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 <h3>侵入経路</h3><ul><li>経路は固定で途中で曲がれない。先頭から判定：空き→停止／相手1→切って停止／自分1→重なるか飛び越えるか選択／自分2以上・相手2以上→飛び越える。停止できる場所がなければ入口に留まる。</li>
 <li>C2へは左右の横断経路（O9・O19）だけで到達。Cは最大2駒で、置いた駒は動かせない。</li></ul>
 <h3>捕獲と復帰</h3><ul><li>切られた駒は控えへ。復帰先は自陣角（白：I1/I11、黒：I5/I7）。相手駒のある角へは復帰不可。</li><li>相手陣の角を自駒で占めているときは、そこにも復帰できる（設定で無効にできる）。</li><li>既定では賽を振る前に復帰する。控え1個なら復帰して賽は1個だけ振る。控え2個以上なら2個復帰して、その手番は賽なし。両方の角が塞がれていれば、普通に賽2個を振る。</li><li>設定で「賽を振った後に出目を1個使って復帰」にも切り替え可能。</li></ul>
-<h3>自陣の両隅</h3><ul><li>自陣の両隅（白：I1/I11、黒：I5/I7）がどちらも相手駒に取られた状態で手番を迎えたら、その手番のうちに1か所でも取り返す。取り返せず、控えに駒が残っていれば負け。ただし相手陣の角を押さえていれば、そこから復帰できるので負けにならない（設定で「控えがなくても負け」「負けにしない」に変更可）。</li></ul>
+<h3>自陣の両隅</h3><ul><li>自陣の両隅（白：I1/I11、黒：I5/I7）がどちらも相手駒に取られた状態で手番を迎えたら、その手番のうちに1か所でも取り返す。取り返せなければ負け。ただし相手陣の角を押さえていれば、そこから復帰できるので負けにならない（設定で「控えがなくても負け」「負けにしない」に変更可）。</li></ul>
 <h3>操作</h3><ul><li>光る駒（または控え）をタップ／ドラッグすると、行き先候補と使う賽の目が出ます。入口の候補の上までドラッグすると侵入先が出るので、そこで離せます。</li></ul>
 </div><div class="row" style="margin-top:14px"><button class="go" id="rClose" style="flex:1">閉じる</button></div>
 </div></div>
@@ -423,7 +423,7 @@ const SETUP_NAMES={A:'A案 従来の4山',B:'B案 4山・中央進出抑制',C:'
 
 // ===== 設定（暫定ルールはすべてここ） =====
 const DEFAULTS={pieces:15,dice:2,dbl4:false,setup:'E',win:8,winTiming:'next',outerStack:true,maxI:0,maxC:2,
- jumpOwn1:true,jumpOpp2:true,forceInv:true,corner:'diag',fullPath:'stay',retPriority:true,retTiming:'before',siege:'reserve',retEnemy:true};
+ jumpOwn1:true,jumpOpp2:true,forceInv:true,corner:'diag',fullPath:'stay',retPriority:true,retTiming:'before',siege:'always',retEnemy:true};
 let S={...DEFAULTS};
 const pathOf=e=>{const n=CELLS[e].name;const a=PATHS[n]||CORNER_PATHS[S.corner][n];return a?a.map(x=>IDX[x]):null;};
 const EXIT_OF=c=>EXITS[CELLS[c].name]!==undefined?IDX[EXITS[CELLS[c].name]]:-1;
@@ -1018,7 +1018,7 @@ const countOn=(b,p)=>{let n=0;for(let c=0;c<NC;c++)if(b.own[c]===p)n+=b.cnt[c];r
 
 // ---- 保存 ----
 function save(){try{localStorage.setItem(KEY,JSON.stringify({G:{...G,legal:undefined},S}));}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.G&&d.G.b&&!d.G.over){S={...DEFAULTS,...d.S};G=d.G;G.edit=null;G.paused=false;refreshLegal();return true;}}catch(e){}return false;}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(d&&d.G&&d.G.b&&!d.G.over){S={...DEFAULTS,...d.S};if(!d.S.v33siege){S.siege='always';S.v33siege=1;}G=d.G;G.edit=null;G.paused=false;refreshLegal();return true;}}catch(e){}return false;}
 
 // ---- 対局進行 ----
 function newGame(cfg,board,turn){S={...DEFAULTS,...cfg.rules};if(cfg.randomSide)cfg={...cfg,cpuSide:rnd()<.5?0:1};
@@ -1155,7 +1155,7 @@ const FORM=[
  ['jumpOpp2','相手2駒以上の飛越し',[['true','可'],['false','不可（経路が止まる）']]],
  ['retPriority','控えの復帰',[['true','優先（必須）'],['false','任意']]],
  ['retEnemy','相手陣の角への復帰',[['true','自駒が占めていれば復帰できる'],['false','できない（自陣の角だけ）']]],
- ['siege','自陣の両隅を取られたとき',[['reserve','次の手番で取り返せず控えがあれば負け'],['always','次の手番で取り返せなければ負け'],['off','負けにしない']]],
+ ['siege','自陣の両隅を取られたとき',[['always','次の手番で取り返せなければ負け（既定）'],['reserve','取り返せず控えがあれば負け'],['off','負けにしない']]],
  ['retTiming','復帰のタイミング',[['before','手番の最初（1個につき賽1個減）'],['after','賽を振った後（出目を1個使う）']]]];
 function buildForm(cfg){$('setForm').innerHTML=FORM.map(([k,l,opts,w])=>`<label class="${w||''}">${l}<select id="f_${k}">${opts.map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></label>`).join('');
  const r=cfg.rules,vals={skin:SKIN,cnt:CNT,mode:cfg.randomSide?'cpuR':cfg.mode==='cpu'?'cpu'+(1-cfg.cpuSide):cfg.mode,cpuW:cfg.cpu[0]||'balance',cpuB:cfg.cpu[1]||'balance',cpuMode:cfg.cpuMode||'full',...r};
