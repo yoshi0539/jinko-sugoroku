@@ -519,7 +519,16 @@ function evalSide(b,p,w){let ctrl=0,safe=0,single=0,cen=0;
  if(ctrl>=S.win)s+=40;
  if(S.siege!=='off'&&besieged(b,p))s-=S.siege==='always'||b.res[p]>0?60:25;
  return s;}
-function evaluate(b,p,strat){const w=WEIGHTS[strat]||WEIGHTS.balance;return evalSide(b,p,w)-evalSide(b,1-p,w);}
+// 相手の次の手番で切られる見込み：1個だけのマスごとに「賽1個でちょうど届く目の数」から確率を見積もる
+function threatOf(b,q){const k=new Array(NC).fill(0);
+ for(let d=1;d<=6;d++){const seen=new Set();for(const m of genMoves(b,q,d))if(m.land>=0&&!seen.has(m.land)){seen.add(m.land);k[m.land]++;}}
+ const t=k.map(n=>n?1-Math.pow(1-n/6,2):0);
+ if(b.res[q]>0)for(const c of RETURN_PTS[q].map(n=>IDX[n]))t[c]=1;
+ return t;}
+let EXPOSE=true;const EXPOSE_W=14;
+function evaluate(b,p,strat){const w=WEIGHTS[strat]||WEIGHTS.balance;let v=evalSide(b,p,w)-evalSide(b,1-p,w);
+ if(EXPOSE&&strat!=='random'){const t=threatOf(b,1-p);let r=0;for(let c=20;c<NC;c++)if(b.own[c]===p&&b.cnt[c]===1)r+=t[c];v-=EXPOSE_W*r;}
+ return v;}
 function cpuPlan(b,p,dice,strat,rng,mode){rng=rng||Math.random;const memo=new Map();
  if(strat==='random'){const seq=[];let bb=b,dd=dice.slice();for(;;){const L=dd.length?legalMoves(bb,p,dd,memo):[];if(!L.length)break;const m=L[Math.floor(rng()*L.length)];seq.push(m);bb=applyMove(bb,p,m);dd=removeOne(dd,m.d);}return seq;}
  if(mode==='fast'){const seq=[];let bb=b,dd=dice.slice();for(;;){const L=dd.length?legalMoves(bb,p,dd,memo):[];if(!L.length)break;let best=null,bv=-1e9;
