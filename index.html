@@ -226,8 +226,8 @@ html[data-skin=ruri] .tb,html[data-skin=ruri] .sub,html[data-skin=ruri] .tog,htm
 html[data-skin=ruri] .tog.on{border-color:#1a1a1a;color:#1a1a1a;background:#1a1a1a0a}
 html[data-skin=ruri] .pl{background:#fff;border-color:#e3e3e3;box-shadow:none}
 html[data-skin=ruri] .pl.on{border-color:#1a1a1a;box-shadow:inset 0 0 0 1px #1a1a1a}
-html[data-skin=ruri] .c0{background:radial-gradient(circle at 35% 30%,#fbffd9,#dcef86 30%,#a9c63f 75%,#7d9a22);border:1px solid #7d9a22;box-shadow:0 3px 5px #c6df5a66}
-html[data-skin=ruri] .c1{background:radial-gradient(circle at 35% 30%,#a6efc0,#3cb36c 30%,#11743f 75%,#0b5a32);border:1px solid #0b5a32;box-shadow:0 3px 5px #1f9a5566}
+html[data-skin=ruri] .c0{background:#cfe06a;border:1px solid #8fa52e;box-shadow:none}
+html[data-skin=ruri] .c1{background:#1f8a55;border:1px solid #0f5c36;box-shadow:none}
 html[data-skin=ruri] .st b,html[data-skin=ruri] .res b{font-family:-apple-system,"Hiragino Sans",sans-serif;font-weight:700}
 html[data-skin=ruri] .st .sc b{color:#1a1a1a}html[data-skin=ruri] .st .sc.hot b{color:#1a1a1a}
 html[data-skin=ruri] .res.can{border-color:#2d78a6;box-shadow:0 0 0 2px #2d78a644}
@@ -310,7 +310,7 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 <button class="go" id="eStart">この局面で開始</button><button class="sub" id="eCancel">やめる</button></div>
 </div>
 <div class="row"><button class="sub" id="bUndo">1手戻す</button><button class="sub" id="bRestart">はじめから</button><button class="sub" id="bResign">投了</button><button class="sub hide" id="bPause">一時停止</button><button class="sub hide" id="bSpeed">速度：通常</button></div>
-<div class="row"><button class="tog" id="tNum">マス番号</button><button class="tog" id="tPath">侵入経路</button></div>
+<div class="row"><button class="tog" id="tNum">マス番号</button><button class="tog" id="tPath">侵入経路</button><button class="tog" id="tGuide">ガイド</button></div>
 <details><summary>対局履歴</summary><div class="row" style="margin:4px 0"><button class="sub" id="bCopyLog">履歴をコピー</button></div><div id="log"></div></details>
 <p class="note">盤面観察・数学的分析・自動対戦で検討中の復元仮説です。盤の寸法・区画の色・飾りの位置は正倉院の天板写真から実測し、飾りは写真を下敷きに清書したものです（写真そのものではありません）。</p>
 </aside>
@@ -595,13 +595,13 @@ const xy=c=>[CELLS[c].x,CELLS[c].y];
 const resPt=p=>[p?BW+50:-50,BH/2];
 const pr=c=>TH&&TH.real?(isO(c)?24:46):(isO(c)?20:32);
 const nm=c=>CELLS[c].name;
-let G=null,busy=false,down=null,speed=1;let CNT='off';try{CNT=localStorage.getItem('jinko-cnt')||'off';}catch(e){}
+let G=null,busy=false,down=null,speed=1;let GUIDE=true;try{GUIDE=localStorage.getItem('jinko-guide')!=='off';}catch(e){}let CNT='off';try{CNT=localStorage.getItem('jinko-cnt')||'off';}catch(e){}
 
 const T={selSrc:null,cands:null,srcs:new Set(),view:null,choose:null,pre:null,drag:false,hover:null};
 const UI={num:false,path:false,tool:'0'};
 // 意匠（スキン）：サイバーパンク／正倉院
 const SKINS={
- ruri:{glass:true,real:true,reach:'#1a1a1a',acc:'#2d78a6',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#2d78a6',last:'#9a9a9a',sel:'#2d78a6',edit:'#16a34a',
+ ruri:{glass:true,real:true,flat:true,reach:'#1a1a1a',acc:'#2d78a6',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#2d78a6',last:'#9a9a9a',sel:'#2d78a6',edit:'#16a34a',
   ptext:['#3b4a0c','#ffffff'],pstroke:['#7d9a22','#0b5a32'],glow:['#cfe85a','#25b866'],
   pw:[['0','#f7ffc4',.3],['.5','#d6ea72',.5],['.82','#a9c83c',.8],['1','#6f8a18',.98]],pb:[['0','#8ff0b4',.3],['.5','#30b066',.55],['.82','#14804a',.85],['1','#08502c',.98]]},
  mono:{real:true,reach:'#1a1a1a',acc:'#1f9077',acc2:'#1a1a1a',ink:'#ffffff',inkA:'#ffffffee',path:'#1f9077',last:'#9a9a9a',sel:'#1f9077',edit:'#16a34a',
@@ -875,7 +875,7 @@ const GR=9.2;
 function glassLayout(n,bw,bh){let best=null;for(let c=1;c<=n;c++){const rows=Math.ceil(n/c),s=Math.min(bw/c,bh/rows,GR*2.3);if(!best||s>best.s+.01)best={c,rows,s};}
  const pts=[];for(let i=0;i<n;i++){const r=Math.floor(i/best.c),inRow=Math.min(best.c,n-r*best.c),k=i-r*best.c;
   pts.push([(k-(inRow-1)/2)*best.s,(r-(best.rows-1)/2)*best.s]);}return pts;}
-function glassPieces(x,y,o,pts,op){const gl=TH.glow[o],st=TH.pstroke[o],f=o===0?'url(#pw)':'url(#pb)';let a='',b='';
+function glassPieces(x,y,o,pts,op){if(TH.flat){const fc=o===0?'#cfe06a':'#1f8a55',st=o===0?'#8fa52e':'#0f5c36';let s='';for(const[dx,dy]of pts)s+=`<circle cx="${x+dx}" cy="${y+dy}" r="${GR-.4}" fill="${fc}" fill-opacity=".88" stroke="${st}" stroke-width=".9"/>`;return `<g${op?` opacity="${op}"`:''}>${s}</g>`;}const gl=TH.glow[o],st=TH.pstroke[o],f=o===0?'url(#pw)':'url(#pb)';let a='',b='';
  for(const[dx,dy]of pts){const px=x+dx,py=y+dy;
   // 透過光：光が駒を通って盤に落ちる色の影（下側）
   const go=(TH.glowOp&&TH.glowOp[o])||[.28,.6];a+=`<ellipse cx="${px+GR*.1}" cy="${py+GR*1.05}" rx="${GR*1.05}" ry="${GR*.62}" fill="${gl}" opacity="${go[0]}"/><ellipse cx="${px+GR*.05}" cy="${py+GR*1.1}" rx="${GR*.6}" ry="${GR*.32}" fill="${gl}" opacity="${go[1]}"/>`;
@@ -972,13 +972,13 @@ function render(){const b=G.b,v=T.view||b,act=canAct();
   if(ch.opts.some(m=>m.inv>=0))s+=pathLine(ch.land,pathOf(ch.land),TH.acc,.9,4);
   const seen=new Set();for(const m of ch.opts){const c=m.inv>=0?m.cell:m.land;if(seen.has(c))continue;seen.add(c);s+=optMark(c,optLabel(b,G.turn,m,false));}}
  else if(act&&(!T.view||T.drag)){
-  for(const sr of T.srcs){if(sr<0||sr===T.selSrc)continue;const[x,y]=xy(sr);s+=`<circle class="glow" cx="${x}" cy="${y}" r="${pr(sr)+6}" fill="none" stroke="${TH.acc}" stroke-width="2.5" opacity=".75"/>`;}
+  if(GUIDE)for(const sr of T.srcs){if(sr<0||sr===T.selSrc)continue;const[x,y]=xy(sr);s+=`<circle class="glow" cx="${x}" cy="${y}" r="${pr(sr)+6}" fill="none" stroke="${TH.acc}" stroke-width="2.5" opacity=".75"/>`;}
   if(T.selSrc!==null){if(T.selSrc>=0&&!T.drag){const[x,y]=xy(T.selSrc);s+=`<circle cx="${x}" cy="${y}" r="${pr(T.selSrc)+6}" fill="none" stroke="${TH.sel}" stroke-width="3.5"/>`;}
-   for(const c of T.cands.values()){const l2=c.cut?'切る':c.inv?'入口':c.full?'満杯':'';
+   if(GUIDE)for(const c of T.cands.values()){const l2=c.cut?'切る':c.inv?'入口':c.full?'満杯':'';
     if(T.hover===c.land){const[x,y]=xy(c.land);s+=`<circle cx="${x}" cy="${y}" r="${pr(c.land)+14}" fill="${TH.acc}33" stroke="${TH.sel}" stroke-width="3"/>`;}
     s+=candMark(c.land,c.label,l2,c.cut||c.inv);}
    const hc=T.hover!==null&&T.cands.get(T.hover);
-   if(hc){s+=pathLine(hc.land,pathOf(hc.land),TH.acc,.9,4);for(const m of hc.opts)if(m.inv>=0)s+=optMark(m.cell,optLabel(hc.board,G.turn,m,false));}}}
+   if(hc){if(GUIDE)s+=pathLine(hc.land,pathOf(hc.land),TH.acc,.9,4);for(const m of hc.opts)if(m.inv>=0)s+=optMark(m.cell,optLabel(hc.board,G.turn,m,false));}}}
  if(retPhase()&&!isCpu(G.turn)&&!busy){for(const c of returnTargets(G.b,G.turn))s+=optMark(c,'復帰');}
  if(G.edit){for(let c=0;c<NC;c++){const[x,y]=xy(c);s+=`<circle cx="${x}" cy="${y}" r="${isO(c)?24:46}" fill="none" stroke="${TH.edit}" stroke-width="1" opacity=".35"/>`;}}
  $('dyn').innerHTML=s;
@@ -1017,7 +1017,7 @@ function render(){const b=G.b,v=T.view||b,act=canAct();
  else if(T.choose)t='行き先を選んでください。';
  else if(!G.legal.length)t=G.used.some(Boolean)?'この手番の移動は終わりです。「手番終了」で交代。':'使える賽がありません。「手番終了」で交代。';
  else if(T.selSrc!==null)t='光っている候補をタップ、またはドラッグ。数字は使う賽の目。入口の上までドラッグすると侵入先が出ます。';
- else t=`${N}：光っている駒${T.srcs.has(-1)?'か「控え」':''}をタップ（ドラッグ）すると行き先候補が出ます。${T.srcs.has(-1)&&S.retPriority?'（控えの復帰が優先）':''}`;
+ else t=GUIDE?`${N}：光っている駒${T.srcs.has(-1)?'か「控え」':''}をタップ（ドラッグ）すると行き先候補が出ます。`:`${N}：動かす駒${T.srcs.has(-1)?'か「控え」':''}を選び、行き先のマスをタップ（またはドラッグ）してください。`;t+=`${T.srcs.has(-1)&&S.retPriority?'（控えの復帰が優先）':''}`;
  $('status').textContent=t;
  $('log').innerHTML=G.log.slice(0,120).map(l=>`<div>${l}</div>`).join('');}
 const countOn=(b,p)=>{let n=0;for(let c=0;c<NC;c++)if(b.own[c]===p)n+=b.cnt[c];return n;};
@@ -1216,6 +1216,7 @@ $('bPause').onclick=()=>{G.paused=!G.paused;render();if(!G.paused)maybeCpu();};
 $('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('bSpeed').textContent='速度：'+{1:'通常',2:'速い',3:'最速'}[speed];};
 $('tNum').onclick=()=>{UI.num=!UI.num;$('tNum').classList.toggle('on',UI.num);render();};
 $('tPath').onclick=()=>{UI.path=!UI.path;$('tPath').classList.toggle('on',UI.path);drawPaths();};
+$('tGuide').classList.toggle('on',GUIDE);$('tGuide').onclick=()=>{GUIDE=!GUIDE;$('tGuide').classList.toggle('on',GUIDE);try{localStorage.setItem('jinko-guide',GUIDE?'on':'off');}catch(e){}render();};
 $('bCopyLog').onclick=e=>copyText(G.log.slice().reverse().join('\n'),e.target);
 $('bSet').onclick=()=>{buildForm(G.cfg||DEFAULT_CFG);open('mSet');};
 $('sClose').onclick=()=>close('mSet');
