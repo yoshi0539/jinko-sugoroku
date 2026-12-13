@@ -622,10 +622,10 @@ const SKINS={
  shoso:{acc:'#ffd36b',acc2:'#ff8a3d',ink:'#2a1a0a',inkA:'#2a1a0acc',path:'#f0d08a',last:'#ff9f43',sel:'#ffffff',edit:'#7fb36b',
   ptext:['#3d2a17','#f3ede4'],pstroke:['#000c','#c9b48a'],
   pw:[['0','#fffbf2'],['.55','#eadcb6'],['1','#a88f60']],pb:[['0','#6d6660'],['.45','#231e1b'],['1','#050404']]}};
-let SKIN='minimal';try{SKIN=localStorage.getItem('jinko-skin3')||'minimal';}catch(e){}
-if(!SKINS[SKIN])SKIN='minimal';
+const SKIN_OK=['mono','ruri'];let SKIN='mono';try{SKIN=localStorage.getItem('jinko-skin3')||'mono';}catch(e){}
+if(!SKIN_OK.includes(SKIN))SKIN='mono';
 let TH=SKINS[SKIN];const setNames=()=>{const n=NAMES_BY_SKIN[SKIN]||['白','黒'];NAMES[0]=n[0];NAMES[1]=n[1];};setNames();
-function setSkin(k){SKIN=SKINS[k]?k:'minimal';TH=SKINS[SKIN];setNames();document.documentElement.dataset.skin=SKIN;try{localStorage.setItem('jinko-skin3',SKIN);}catch(e){}buildStatic();drawPaths();if(G)render();}
+function setSkin(k){SKIN=SKIN_OK.includes(k)?k:'mono';TH=SKINS[SKIN];setNames();document.documentElement.dataset.skin=SKIN;try{localStorage.setItem('jinko-skin3',SKIN);}catch(e){}buildStatic();drawPaths();if(G)render();}
 document.documentElement.dataset.skin=SKIN;
 const rnd=()=>{try{const a=new Uint32Array(1);crypto.getRandomValues(a);return a[0]/4294967296;}catch(e){return Math.random();}};
 const isCpu=t=>G.mode==='cvc'||(G.mode==='cpu'&&t===G.cpuSide);
@@ -1143,7 +1143,7 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(
 
 // ---- 設定フォーム ----
 const FORM=[
- ['skin','意匠',[['minimal','ミニマル（既定）'],['mokuga','木画（紫檀と瑠璃玉）'],['mono','白黒駒・実寸（ミニマル盤）'],['ruri','瑠璃駒・実寸（ミニマル盤）'],['modern','シンプル・モダン'],['cyber','サイバーパンク']],'wide'],
+ ['skin','意匠',[['mono','ミニマル（既定）'],['ruri','ミニマル瑠璃']],'wide'],
  ['cnt','枚数の数字（実寸の駒）',[['off','表示しない'],['front','粒の前面'],['below','粒の下']]],
  ['mode','対戦モード',[['cpuR','人間対CPU（白か黒かはランダム）'],['pvp','人間対人間'],['cpu0','人間（白）対CPU'],['cpu1','人間（黒）対CPU'],['cvc','CPU対CPU']],'wide'],
  ['cpuW','白CPUの戦術',Object.entries(STRATS)],['cpuB','黒CPUの戦術',Object.entries(STRATS)],
@@ -1220,7 +1220,7 @@ $('tGuide').classList.toggle('on',GUIDE);$('tGuide').onclick=()=>{GUIDE=!GUIDE;$
 $('bCopyLog').onclick=e=>copyText(G.log.slice().reverse().join('\n'),e.target);
 $('bSet').onclick=()=>{buildForm(G.cfg||DEFAULT_CFG);open('mSet');};
 $('sClose').onclick=()=>close('mSet');
-$('sDefault').onclick=()=>{buildForm(DEFAULT_CFG);$('f_skin').value='minimal';$('f_cnt').value='off';};
+$('sDefault').onclick=()=>{buildForm(DEFAULT_CFG);$('f_skin').value='mono';$('f_cnt').value='off';};
 $('sStart').onclick=()=>{close('mSet');busy=false;CNT=$('f_cnt').value;try{localStorage.setItem('jinko-cnt',CNT);}catch(e){}setSkin($('f_skin').value);newGame(readForm());};
 $('sEdit').onclick=()=>{const cfg=readForm();close('mSet');busy=false;S={...DEFAULTS,...cfg.rules};
  G={...G,b:setupBoard(S.setup),edit:{cfg},over:false,rolled:false,dice:[],used:[],legal:[],last:null};T.choose=null;T.selSrc=null;T.view=null;render();};
