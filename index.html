@@ -1150,8 +1150,8 @@ function knock(t){const a=AC;// 硬い木の「コツ」：ごく短い乾いた
  const len=.006,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,4);}
  const n=a.createBufferSource();n.buffer=buf;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;
- const g=a.createGain();g.gain.value=.08;n.connect(hp).connect(g).connect(a.destination);n.start(t);
- for(const[f,v,dec]of[[1650,.07,.045],[2480,.045,.03],[3900,.02,.015]]){const o=a.createOscillator();o.type='sine';o.frequency.value=f;
+ const g=a.createGain();g.gain.value=.16;n.connect(hp).connect(g).connect(a.destination);n.start(t);
+ for(const[f,v,dec]of[[1150,.16,.05],[1700,.15,.04],[2600,.07,.025]]){const o=a.createOscillator();o.type='sine';o.frequency.value=f;
   const g2=a.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(v,t+.0008);g2.gain.exponentialRampToValueAtTime(.0003,t+dec);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+dec+.01);}}
 function clink(t,s=1){const a=AC;// 響かない短い「カチ」：高い帯域の雑音を数ミリ秒だけ
  const len=.018,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
