@@ -310,7 +310,7 @@ html[data-skin=cyber] .sheet h2{color:#ff2bd6;text-shadow:0 0 8px #ff2bd666}
 <button class="go" id="eStart">この局面で開始</button><button class="sub" id="eCancel">やめる</button></div>
 </div>
 <div class="row"><button class="sub" id="bUndo">1手戻す</button><button class="sub" id="bRestart">はじめから</button><button class="sub" id="bResign">投了</button><button class="sub hide" id="bPause">一時停止</button><button class="sub hide" id="bSpeed">速度：通常</button></div>
-<div class="row"><button class="tog" id="tNum">マス番号</button><button class="tog" id="tPath">侵入経路</button><button class="tog" id="tGuide">ガイド</button></div>
+<div class="row"><button class="tog" id="tNum">マス番号</button><button class="tog" id="tPath">侵入経路</button><button class="tog" id="tGuide">ガイド</button><button class="tog" id="tSound">音</button></div>
 <details><summary>対局履歴</summary><div class="row" style="margin:4px 0"><button class="sub" id="bCopyLog">履歴をコピー</button></div><div id="log"></div></details>
 <p class="note">盤面観察・数学的分析・自動対戦で検討中の復元仮説です。盤の寸法・区画の色・飾りの位置は正倉院の天板写真から実測し、飾りは写真を下敷きに清書したものです（写真そのものではありません）。</p>
 </aside>
@@ -927,9 +927,9 @@ function optMark(c,label){const[x,y]=xy(c),r=pr(c)+8;return `<circle class="glow
 function remaining(){return G.dice.filter((_,i)=>!G.used[i]);}
 const retPhase=()=>G&&!G.over&&!G.edit&&!G.rolled&&(G.retNeed||0)>(G.retUsed||0);
 function doReturn(c,cb){snapshot();busy=true;const p=G.turn;const nb=cloneB(G.b);nb.res[p]--;T.view=nb;render();
- fly([resPt(p),xy(c)],p,26,()=>{T.view=null;G.b=applyReturn(G.b,p,c);G.retUsed++;G.last={from:-1,to:c};log(`　控えから復帰 → ${nm(c)}（賽1個分）`);
+ fly([resPt(p),xy(c)],p,26,()=>{T.view=null;G.b=applyReturn(G.b,p,c);G.retUsed++;G.last={from:-1,to:c};landSound(G.b.cnt[c]);log(`　控えから復帰 → ${nm(c)}（賽1個分）`);
   if(G.retUsed<G.retNeed&&!returnTargets(G.b,p).length)G.retNeed=G.retUsed;busy=false;render();save();if(cb)cb();});}
-function doReturnNoFly(c){snapshot();const p=G.turn;G.b=applyReturn(G.b,p,c);G.retUsed++;G.last={from:-1,to:c};log(`　控えから復帰 → ${nm(c)}（賽1個分）`);if(G.retUsed<G.retNeed&&!returnTargets(G.b,p).length)G.retNeed=G.retUsed;render();save();}
+function doReturnNoFly(c){snapshot();const p=G.turn;G.b=applyReturn(G.b,p,c);G.retUsed++;G.last={from:-1,to:c};landSound(G.b.cnt[c]);log(`　控えから復帰 → ${nm(c)}（賽1個分）`);if(G.retUsed<G.retNeed&&!returnTargets(G.b,p).length)G.retNeed=G.retUsed;render();save();}
 function canAct(){return G&&!G.over&&!G.edit&&G.rolled&&!busy&&!isCpu(G.turn);}
 function log(t){G.log.unshift(t);if(G.log.length>400)G.log.length=400;}
 function refreshLegal(){G.legal=G.rolled&&!G.over?legalMoves(G.b,G.turn,remaining()):[];T.srcs=new Set(G.legal.map(m=>m.from));T.selSrc=null;T.cands=null;T.hover=null;
@@ -1045,6 +1045,7 @@ function snapshot(){G.hist.push(JSON.stringify({b:G.b,turn:G.turn,dice:G.dice,us
 function commit(m){snapshot();const p=G.turn,q=1-p,before=G.b;const caps=[];if(before.own[m.land]===q)caps.push(m.land);if(m.inv>=0&&before.own[m.cell]===q)caps.push(m.cell);
  G.b=applyMove(G.b,p,m);const idx=G.dice.findIndex((v,i)=>!G.used[i]&&v===m.d);G.used[idx]=true;
  const to=m.inv>=0?m.cell:m.land;G.last={from:m.from,to};
+ landSound(G.b.own[to]===p?G.b.cnt[to]:1);
  let t=`　${m.d}：${m.k==='ret'?'控えから復帰':nm(m.from)+(m.k==='exit'?'から出撃':'')} → ${nm(m.land)}`;if(m.inv>=0)t+=` → 侵入 ${nm(m.cell)}`;
  const cut=G.b.res[q]-before.res[q];if(cut>0)t+=`（${NAMES[q]}を${cut}個切る）`;log(t);
  if(caps.length&&!REDUCE&&speed<3)for(const c of caps)ghost(c,q,before.cnt[c]);
@@ -1141,6 +1142,19 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(
  if(e.target.id==='bCancel'&&!busy)cancelChoose();
  const tl=e.target.closest('[data-tool]');if(tl){UI.tool=tl.dataset.tool;render();}});
 
+// ---- 駒の音：着地で「コツ」（木の盤）、同じマスに既に駒があれば小さな「カチッ」（瑠璃がぶつかる音）を重ねる ----
+let SOUND=true;try{SOUND=localStorage.getItem('jinko-sound')!=='off';}catch(e){}
+let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
+document.addEventListener('pointerdown',()=>{if(SOUND)ac();},{passive:true});
+function knock(t){const a=AC;const len=.09,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,6);}
+ const n=a.createBufferSource();n.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.4;
+ const g=a.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(bp).connect(g).connect(a.destination);n.start(t);
+ const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(150,t+.06);
+ const g2=a.createGain();g2.gain.setValueAtTime(.45,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+.08);}
+function clink(t){const a=AC;for(const[f,v,dec]of[[3150,.09,.16],[4620,.06,.11],[6890,.035,.07]]){const o=a.createOscillator();o.type='sine';o.frequency.value=f*(1+(Math.random()-.5)*.02);
+  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+dec);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dec+.02);}}
+function landSound(n){if(!SOUND||speed>=3)return;const a=ac();if(!a)return;const t=a.currentTime+.005;knock(t);if(n>=2)clink(t+.018);}
 // ---- 設定フォーム ----
 const FORM=[
  ['skin','意匠',[['mono','ミニマル（既定）'],['ruri','ミニマル瑠璃'],['minimal','ミニマル集約（駒を1つにまとめて数字で表示）']],'wide'],
@@ -1216,7 +1230,7 @@ $('bPause').onclick=()=>{G.paused=!G.paused;render();if(!G.paused)maybeCpu();};
 $('bSpeed').onclick=()=>{speed=speed===1?2:speed===2?3:1;$('bSpeed').textContent='速度：'+{1:'通常',2:'速い',3:'最速'}[speed];};
 $('tNum').onclick=()=>{UI.num=!UI.num;$('tNum').classList.toggle('on',UI.num);render();};
 $('tPath').onclick=()=>{UI.path=!UI.path;$('tPath').classList.toggle('on',UI.path);drawPaths();};
-$('tGuide').classList.toggle('on',GUIDE);$('tGuide').onclick=()=>{GUIDE=!GUIDE;$('tGuide').classList.toggle('on',GUIDE);try{localStorage.setItem('jinko-guide',GUIDE?'on':'off');}catch(e){}render();};
+$('tSound').classList.toggle('on',SOUND);$('tSound').onclick=()=>{SOUND=!SOUND;$('tSound').classList.toggle('on',SOUND);try{localStorage.setItem('jinko-sound',SOUND?'on':'off');}catch(e){}if(SOUND){ac();landSound(2);}};$('tGuide').classList.toggle('on',GUIDE);$('tGuide').onclick=()=>{GUIDE=!GUIDE;$('tGuide').classList.toggle('on',GUIDE);try{localStorage.setItem('jinko-guide',GUIDE?'on':'off');}catch(e){}render();};
 $('bCopyLog').onclick=e=>copyText(G.log.slice().reverse().join('\n'),e.target);
 $('bSet').onclick=()=>{buildForm(G.cfg||DEFAULT_CFG);open('mSet');};
 $('sClose').onclick=()=>close('mSet');
