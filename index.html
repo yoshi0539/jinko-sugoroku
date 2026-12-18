@@ -1148,12 +1148,16 @@ let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkit
 document.addEventListener('pointerdown',()=>{if(SOUND)ac();},{passive:true});
 function knock(t){const a=AC;const len=.09,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,6);}
- const n=a.createBufferSource();n.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1100;bp.Q.value=1.4;
- const g=a.createGain();g.gain.setValueAtTime(.55,t);g.gain.exponentialRampToValueAtTime(.001,t+.08);n.connect(bp).connect(g).connect(a.destination);n.start(t);
+ const n=a.createBufferSource();n.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=900;bp.Q.value=1.2;
+ const g=a.createGain();g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+.06);n.connect(bp).connect(g).connect(a.destination);n.start(t);
  const o=a.createOscillator();o.type='sine';o.frequency.setValueAtTime(240,t);o.frequency.exponentialRampToValueAtTime(150,t+.06);
- const g2=a.createGain();g2.gain.setValueAtTime(.45,t);g2.gain.exponentialRampToValueAtTime(.001,t+.07);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+.08);}
-function clink(t){const a=AC;for(const[f,v,dec]of[[3150,.09,.16],[4620,.06,.11],[6890,.035,.07]]){const o=a.createOscillator();o.type='sine';o.frequency.value=f*(1+(Math.random()-.5)*.02);
-  const g=a.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.002);g.gain.exponentialRampToValueAtTime(.0005,t+dec);o.connect(g).connect(a.destination);o.start(t);o.stop(t+dec+.02);}}
+ const g2=a.createGain();g2.gain.setValueAtTime(.14,t);g2.gain.exponentialRampToValueAtTime(.001,t+.05);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+.08);}
+function clink(t){const a=AC;// 響かない短い「カチ」：高い帯域の雑音を数ミリ秒だけ
+ const len=.018,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,9);}
+ const n=a.createBufferSource();n.buffer=buf;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=3500;
+ const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=6500;bp.Q.value=2.2;
+ const g=a.createGain();g.gain.setValueAtTime(.32,t);g.gain.exponentialRampToValueAtTime(.001,t+.016);n.connect(hp).connect(bp).connect(g).connect(a.destination);n.start(t);}
 function landSound(n){if(!SOUND||speed>=3)return;const a=ac();if(!a)return;const t=a.currentTime+.005;knock(t);if(n>=2)clink(t+.018);}
 // ---- 設定フォーム ----
 const FORM=[
