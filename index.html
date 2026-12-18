@@ -1146,13 +1146,13 @@ document.addEventListener('click',e=>{const o=e.target.closest('[data-opt]');if(
 let SOUND=true;try{SOUND=localStorage.getItem('jinko-sound')!=='off';}catch(e){}
 let AC=null;function ac(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;}}if(AC&&AC.state==='suspended')AC.resume();return AC;}
 document.addEventListener('pointerdown',()=>{if(SOUND)ac();},{passive:true});
-function knock(t){const a=AC;// 硬い木の「コツ」：高めの帯域の短い打撃＋すぐ消える芯
- const len=.035,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
- for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,8);}
- const n=a.createBufferSource();n.buffer=buf;const bp=a.createBiquadFilter();bp.type='bandpass';bp.frequency.value=2300;bp.Q.value=3;
- const g=a.createGain();g.gain.setValueAtTime(.3,t);g.gain.exponentialRampToValueAtTime(.001,t+.03);n.connect(bp).connect(g).connect(a.destination);n.start(t);
- for(const[f,v,dec]of[[1180,.11,.028],[1870,.05,.018]]){const o=a.createOscillator();o.type='sine';o.frequency.value=f;
-  const g2=a.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(v,t+.001);g2.gain.exponentialRampToValueAtTime(.0005,t+dec);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+dec+.01);}}
+function knock(t){const a=AC;// 硬い木の「コツ」：ごく短い乾いたアタック＋高めの小さな鳴り（低音・息っぽい雑音は入れない）
+ const len=.006,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
+ for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,4);}
+ const n=a.createBufferSource();n.buffer=buf;const hp=a.createBiquadFilter();hp.type='highpass';hp.frequency.value=2500;
+ const g=a.createGain();g.gain.value=.08;n.connect(hp).connect(g).connect(a.destination);n.start(t);
+ for(const[f,v,dec]of[[1650,.07,.045],[2480,.045,.03],[3900,.02,.015]]){const o=a.createOscillator();o.type='sine';o.frequency.value=f;
+  const g2=a.createGain();g2.gain.setValueAtTime(0,t);g2.gain.linearRampToValueAtTime(v,t+.0008);g2.gain.exponentialRampToValueAtTime(.0003,t+dec);o.connect(g2).connect(a.destination);o.start(t);o.stop(t+dec+.01);}}
 function clink(t,s=1){const a=AC;// 響かない短い「カチ」：高い帯域の雑音を数ミリ秒だけ
  const len=.018,buf=a.createBuffer(1,Math.floor(a.sampleRate*len),a.sampleRate),d=buf.getChannelData(0);
  for(let i=0;i<d.length;i++){const x=i/d.length;d[i]=(Math.random()*2-1)*Math.pow(1-x,9);}
